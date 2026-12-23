@@ -1,0 +1,185 @@
+import type { Firmness, Message, Sentence } from './types';
+
+const ABBREVIATION = /\b(rs|inr|no|approx|e\.g|i\.e|etc|mr|mrs|ms|dr|st|vs)\.$/i;
+
+/** Splits messages into sentences and keeps the exact position of each one. */
+export function splitSentences(messages: Message[]): Sentence[] {
+  const out: Sentence[] = [];
+  for (const message of messages) {
+    let n = 0;
+    let from = 0;
+    const push = (to: number) => {
+      const raw = message.text.slice(from, to);
+      const lead = raw.length - raw.trimStart().length;
+      const text = raw.trim();
+      if (/[\p{L}\p{N}]/u.test(text)) {
+        n += 1;
+        out.push({
+          id: `${message.id}s${n}`,
+          messageId: message.id,
+          start: from + lead,
+          end: from + lead + text.length,
+          text,
+        });
+      }
+      from = to;
+    };
+    for (let i = 0; i < message.text.length; i += 1) {
+      const ch = message.text[i];
+      if (ch === '\n') push(i + 1);
+      else if ('.!?।'.includes(ch)) {
+        const next = message.text[i + 1];
+        const ends = next === undefined || /\s/.test(next);
+        if (ends && !(ch === '.' && ABBREVIATION.test(message.text.slice(from, i + 1)))) push(i + 1);
+      }
+    }
+    push(message.text.length);
+  }
+  return out;
+}
+
+/** Phrases that contain a cue word but don't mean what the cue usually means. Blanked before checking. */
+const NOT_CUES =
+  /\b(?:no later than|not later than|sooner or later|don'?t forget(?: to)?|do not forget(?: to)?|can'?t live without|not only|no doubt|no problem|no rush|no worries|why not|later(?= this| in the (?:week|month)))\b/gi;
+
+const HEDGE =
+  /\b(?:maybe|may be|perhaps|possibly|probably|might|not sure|unsure|don'?t know|do not know|undecided|someday|eventually|at some point|later|later on|in (?:the )?future|phase (?:2|two)|optional(?:ly)?|nice to have|would be (?:nice|good|great|cool)|thinking (?:of|about)|considering|ideally|if possible|shayad|baad (?:mein|me|main)|sochenge|dekhenge|dekhte hain)\b/i;
+/** Weak hedges lose to a clear "no": "skip it, we can do it later" is still a no for this version. */
+const WEAK_HEDGE = /\b(?:later|later on|baad (?:mein|me|main)|in (?:the )?future)\b/gi;
+const CONDITION = /\b(?:if|unless|depending on|depends on|provided that|in case|agar)\b/i;
+const NEGATION =
+  /\b(?:don'?t|do not|does not|doesn'?t|no|not|never|none|skip|without|avoid|drop|remove|leave out|exclude|except|won'?t|cancel|nahi|nahin|nai|mat|na chahiye)\b/i;
+const EXISTING =
+  /\b(?:already (?:have|has|got|had|using)|used to have|(?:old|current|existing|previous) (?:site|website|one|page) (?:has|had)|(?:their|competitor'?s?|other) (?:site|website|page)|(?:competitors?|others?) (?:have|has))\b/i;
+const QUESTION_START =
+  /^(?:and |so |also |but |then )?(?:can|could|would|will|is|are|do|does|did|should|shall|how|what|when|which|who|where|kya|kab|kitna)\b(?! (?:have|has|be|include|contain|show|look)\b)/i;
+const REQUEST =
+  /\b(?:need|needs|want|wants|add|include|build|make|create|put|show|must|should|please|require|would like|looking for|i'?d (?:like|love)|just|only|chahiye|banao|bana do|banwana|daalo|dalna|lagana)\b/i;
+
+/** A clause that is only a cue ("maybe later", "not needed") describes the clause before it. */
+const NEGATIVE_TAIL =
+  /^\W*(?:(?:is|are|and|but|it'?s|we)\s+)*(?:not (?:needed|required|necessary|now|right now|for now|this time)|no need|don'?t need(?: (?:it|that|them))?|do not need(?: (?:it|that|them))?|nahi chahiye|abhi nahi|nahi)(?: (?:for now|right now|now|yet|please))?\W*$/i;
+const HEDGE_TAIL =
+  /^\W*(?:(?:is|are|and|but|so|we'?re|i'?m|that'?s)\s+)*(?:maybe|perhaps|possibly|probably|later|later on|maybe later|not sure(?: yet)?|optional|if possible|nice to have|would be nice|shayad|baad (?:mein|me|main)|shayad baad (?:mein|me|main))\W*$/i;
+
+const BOUNDARY =
+  /[,;:()]|\s[-–—]\s|\s(?=(?:but|however|though|and then|plus)\s)|\s(?=(?:and|or)\s+(?:maybe|perhaps|possibly|probably|no|not|don'?t|do not|skip|we|i|please|can|could|a|an|the|our|then|later|shayad)\b)|\s(?=(?:with no|without|maybe|perhaps|possibly|no|not|don'?t|do not|skip|except|because|since|so that|so (?:we|i|people|customers|visitors|users)|if)\s)/gi;
+
+export type Clause = { start: number; end: number; text: string; firmness: Firmness; reason: string };
+
+type Verdict = { firmness: Firmness; reason: string };
+
+const REQUESTED: Verdict = { firmness: 'requested', reason: 'Clear request' };
+
+function blank(text: string): string {
+  return text.replace(NOT_CUES, (m) => ' '.repeat(m.length));
+}
+
+function cueOf(raw: string): Verdict | null {
+  const text = blank(raw);
+  const negation = text.match(NEGATION);
+  // "not sure" and "don't know" contain a "not" but are hedges.
+  const withoutHedges = text.replace(/\b(?:not sure|don'?t know|do not know)\b/gi, ' ');
+  const negated = negation && NEGATION.test(withoutHedges) ? withoutHedges.match(NEGATION) : null;
+  const strongHedge = (negated ? text.replace(WEAK_HEDGE, ' ') : text).match(HEDGE);
+  const condition = text.match(CONDITION);
+  if (strongHedge) return { firmness: 'conditional', reason: `Hedged with “${strongHedge[0]}”` };
+  if (condition) return { firmness: 'conditional', reason: `Depends on something: “${condition[0]}”` };
+  if (negated) return { firmness: 'excluded', reason: `Client said “${negated[0]}”` };
+  if (/^\s*so (?:that|we|i|people|customers|visitors|users)\b/i.test(text)) return { firmness: 'conditional', reason: 'Explains a reason, so check it is part of the job' };
+  const existing = text.match(EXISTING);
+  if (existing) return { firmness: 'conditional', reason: 'Describes something that already exists, not a request' };
+  return null;
+}
+
+/**
+ * Splits one sentence into clauses and decides how firm each is.
+ * Every rule here can only make a clause weaker than "requested".
+ */
+export function readClauses(raw: string, inherited: Verdict | null = null): Clause[] {
+  const sentence = raw.replace(/[\u2019\u2018]/g, "'");
+  const cuts: { at: number; next: number; mark: string }[] = [];
+  for (const m of sentence.matchAll(BOUNDARY)) {
+    cuts.push({ at: m.index, next: m.index + m[0].length, mark: m[0] });
+  }
+  const parts: { start: number; end: number; text: string; mark: string }[] = [];
+  let from = 0;
+  let mark = '';
+  for (const cut of [...cuts, { at: sentence.length, next: sentence.length, mark: '' }]) {
+    const text = sentence.slice(from, cut.at);
+    if (/[\p{L}\p{N}]/u.test(text)) parts.push({ start: from, end: cut.at, text, mark });
+    from = cut.next;
+    mark = cut.mark;
+  }
+
+  let carry: Verdict | null = inherited;
+  const clauses: Clause[] = parts.map((part, i) => {
+    const cue = cueOf(part.text);
+    let verdict: Verdict;
+    if (cue) {
+      verdict = cue;
+      carry = cue;
+    } else if (carry && i > 0 && /^\s*(?:and|or)\s+(?:a|an|the|our)\b/i.test(part.text) && carry.firmness === 'excluded') {
+      // "No login and a contact form": hard to say whether the "no" covers both.
+      verdict = { firmness: 'conditional', reason: 'Not clear whether the “no” before it covers this too' };
+    } else if (i === 1 && /^\s*(?:if|unless|in case|agar)\b/i.test(parts[0].text) && !/^\s*(?:but|however)\b/i.test(part.text)) {
+      // "If budget allows, add a gallery": the condition covers what follows it.
+      verdict = carry ?? REQUESTED;
+    } else if (carry && !REQUEST.test(part.text) && !/^\s*(?:but|however|though|because|since)\b/i.test(part.text)) {
+      verdict = carry;
+    } else {
+      carry = null;
+      verdict = REQUESTED;
+    }
+    return { start: part.start, end: part.end, text: part.text, ...verdict };
+  });
+
+  // "Online ordering, maybe later": the cue sits after the thing it describes.
+  for (let i = clauses.length - 1; i > 0; i -= 1) {
+    const previous = clauses[i - 1];
+    if (previous.firmness !== 'requested') continue;
+    if (HEDGE_TAIL.test(clauses[i].text)) {
+      previous.firmness = 'conditional';
+      previous.reason = clauses[i].reason;
+    } else if (NEGATIVE_TAIL.test(clauses[i].text)) {
+      previous.firmness = 'excluded';
+      previous.reason = clauses[i].reason;
+    }
+  }
+
+  // A question covers the sentence from the clause where the question starts.
+  const asks = sentence.trimEnd().endsWith('?');
+  const first = clauses.findIndex((c) => QUESTION_START.test(c.text.trim()));
+  if (asks || first === 0) {
+    for (let i = Math.max(first, 0); i < clauses.length; i += 1) {
+      if (clauses[i].firmness === 'requested') {
+        clauses[i].firmness = 'question';
+        clauses[i].reason = 'The client is asking, not telling';
+      }
+    }
+  }
+  return clauses;
+}
+
+/** Reads every sentence. A heading such as "Not needed:" covers the lines listed under it. */
+export function readMessage(sentences: Sentence[]): Map<string, Clause[]> {
+  const out = new Map<string, Clause[]>();
+  let heading: { verdict: Verdict; messageId: string } | null = null;
+  for (const s of sentences) {
+    const isItem = /^\s*(?:[-*•]|\d+[.)])\s*/.test(s.text);
+    if (heading && (!isItem || heading.messageId !== s.messageId)) heading = null;
+    out.set(s.id, readClauses(s.text, isItem && heading ? heading.verdict : null));
+    if (/:$/.test(s.text)) {
+      const verdict = cueOf(s.text);
+      if (verdict) heading = { verdict, messageId: s.messageId };
+    }
+  }
+  return out;
+}
+
+/** Hides emails and phone numbers without moving any other character, so quotes still line up. */
+export function maskContacts(text: string): string {
+  return text
+    .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (m) => '*'.repeat(m.length))
+    .replace(/(?<![\w])\+?\d(?:[\s-]?\d){9,12}(?![\w])/g, (m) => '*'.repeat(m.length));
+}
