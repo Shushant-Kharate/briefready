@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { quoteId } from '@/lib/analyze';
+import { quoteId, shownQuote } from '@/lib/analyze';
 import type { Override, Point, Status } from '@/lib/types';
 
 type Props = {
@@ -13,7 +13,7 @@ type Props = {
 
 export default function PointCard({ point, selected, touched, onSelect, onChange, onReset }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
-  const last = point.evidence[point.evidence.length - 1];
+  const words = shownQuote(point);
   const canAgree = point.tag !== 'Agreed' && point.tag !== 'Conflict' && (point.category === 'date' || point.category === 'budget');
 
   return (
@@ -33,14 +33,14 @@ export default function PointCard({ point, selected, touched, onSelect, onChange
           {point.conflict.map((e, i) => (
             <div key={quoteId(e)}>
               <span className="small">{i === 0 ? 'Earlier' : 'Later'}</span>
-              <q>{e.quote.text}</q>
+              <q>{e.clause}</q>
               <span className="small">{e.firmness === 'excluded' ? 'Client said no' : e.value ?? 'Client asked for it'}</span>
               <button onClick={() => onChange({ chosen: quoteId(e), status: undefined })}>Use this</button>
             </div>
           ))}
         </div>
-      ) : last ? (
-        <button className="quote" onClick={onSelect} aria-label={`Show in message: ${last.quote.text}`}><q>{last.quote.text}</q></button>
+      ) : words ? (
+        <button className="quote" onClick={onSelect} aria-label={`Show in message: ${words}`}><q>{words}</q></button>
       ) : null}
 
       <p className="small"><span className="tag">{point.tag}</span> {point.reason}{point.source === 'ai' ? '. Found by Gemini, checked against the message' : ''}{point.edited ? '. Edited by you' : ''}</p>

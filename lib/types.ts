@@ -32,6 +32,8 @@ export type Quote = { messageId: string; sentenceId: string; start: number; end:
 
 export type Evidence = {
   quote: Quote;
+  /** The client's whole clause around the quote, such as "Skip ordering for now". */
+  clause: string;
   firmness: Firmness;
   reason: string;
   statement: string;

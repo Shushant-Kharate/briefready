@@ -1,4 +1,4 @@
-import { nounOf } from './analyze';
+import { nounOf, shownQuote } from './analyze';
 import type { Point } from './types';
 
 export type Question = { key: string; text: string; effect: string; priority: number };
@@ -46,8 +46,8 @@ export function buildBrief(points: Point[], format: 'text' | 'markdown'): string
   const md = format === 'markdown';
   const h = (s: string) => (md ? `## ${s}` : `*${s}*`);
   const quote = (p: Point) => {
-    const last = p.evidence[p.evidence.length - 1];
-    return last ? ` (client: “${last.quote.text}”)` : p.added ? ' (added by me)' : '';
+    const words = shownQuote(p);
+    return words ? ` (client: “${words}”)` : p.added ? ' (added by me)' : '';
   };
   const work = deliverables(points);
   const agreed = points.filter((p) => p.tag === 'Agreed' && (p.category === 'date' || p.category === 'budget'));

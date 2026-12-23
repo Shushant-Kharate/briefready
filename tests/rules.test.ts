@@ -99,6 +99,7 @@ describe('client replies', () => {
     const p = at(run(CAFE, REPLY, REVERSAL), 'ordering')!;
     expect(p.tag).toBe('Conflict');
     expect(p.conflict!.map((e) => e.quote.messageId)).toEqual(['m2', 'm3']);
+    expect(p.conflict![0].clause).toBe('Skip ordering for now');
     expect(p.question).toMatch(/order to WhatsApp, or do you need checkout/);
     const chosen = analyze(msgs(CAFE, REPLY, REVERSAL), [], { ordering: { chosen: quoteId(p.conflict![1]), seen: 3 } }).points;
     expect(at(chosen, 'ordering')?.status).toBe('confirmed');

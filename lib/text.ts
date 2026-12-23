@@ -50,7 +50,7 @@ const CONDITION = /\b(?:if|unless|depending on|depends on|provided that|in case|
 const NEGATION =
   /\b(?:don'?t|do not|does not|doesn'?t|no|not|never|none|skip|without|avoid|drop|remove|leave out|exclude|except|won'?t|cancel|nahi|nahin|nai|mat|na chahiye)\b/i;
 const EXISTING =
-  /\b(?:already (?:have|has|got|had|using)|used to have|(?:old|current|existing|previous) (?:site|website|one|page) (?:has|had)|(?:their|competitor'?s?|other) (?:site|website|page)|(?:competitors?|others?) (?:have|has))\b/i;
+  /\b(?:already (?:have|has|got|had|using)|(?:had|have had) (?:a|an|the|our|one|some)|(?:cousin|friend|brother|sister|son|daughter|wife|husband|partner|colleague|someone|everyone|people) (?:says?|said|suggest(?:s|ed)|told|thinks?)|used to have|(?:old|current|existing|previous) (?:site|website|one|page) (?:has|had)|(?:their|competitor'?s?|other) (?:site|website|page)|(?:competitors?|others?) (?:have|has))\b/i;
 const QUESTION_START =
   /^(?:and |so |also |but |then )?(?:can|could|would|will|is|are|do|does|did|should|shall|how|what|when|which|who|where|kya|kab|kitna)\b(?! (?:have|has|be|include|contain|show|look)\b)/i;
 const REQUEST =
@@ -60,7 +60,7 @@ const REQUEST =
 const NEGATIVE_TAIL =
   /^\W*(?:(?:is|are|and|but|it'?s|we)\s+)*(?:not (?:needed|required|necessary|now|right now|for now|this time)|no need|don'?t need(?: (?:it|that|them))?|do not need(?: (?:it|that|them))?|nahi chahiye|abhi nahi|nahi)(?: (?:for now|right now|now|yet|please))?\W*$/i;
 const HEDGE_TAIL =
-  /^\W*(?:(?:is|are|and|but|so|we'?re|i'?m|that'?s)\s+)*(?:maybe|perhaps|possibly|probably|later|later on|maybe later|not sure(?: yet)?|optional|if possible|nice to have|would be nice|shayad|baad (?:mein|me|main)|shayad baad (?:mein|me|main))\W*$/i;
+  /^\W*(?:(?:is|are|and|but|so|we'?re|i'?m|that'?s)\s+)*(?:maybe|perhaps|possibly|probably|later|later on|maybe later|not sure(?: yet)?|optional|if possible|nice to have|would be nice|(?:i |we )?doubt (?:it|that)|shayad|baad (?:mein|me|main)|shayad baad (?:mein|me|main))\W*$/i;
 
 const BOUNDARY =
   /[,;:()]|\s[-–—]\s|\s(?=(?:but|however|though|and then|plus)\s)|\s(?=(?:and|or)\s+(?:maybe|perhaps|possibly|probably|no|not|don'?t|do not|skip|we|i|please|can|could|a|an|the|our|then|later|shayad)\b)|\s(?=(?:with no|without|maybe|perhaps|possibly|no|not|don'?t|do not|skip|except|because|since|so that|so (?:we|i|people|customers|visitors|users)|if)\s)/gi;
@@ -88,7 +88,7 @@ function cueOf(raw: string): Verdict | null {
   if (negated) return { firmness: 'excluded', reason: `Client said “${negated[0]}”` };
   if (/^\s*so (?:that|we|i|people|customers|visitors|users)\b/i.test(text)) return { firmness: 'conditional', reason: 'Explains a reason, so check it is part of the job' };
   const existing = text.match(EXISTING);
-  if (existing) return { firmness: 'conditional', reason: 'Describes something that already exists, not a request' };
+  if (existing) return { firmness: 'conditional', reason: 'Describes something else, not a request for this job' };
   return null;
 }
 

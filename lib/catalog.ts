@@ -15,7 +15,7 @@ export type Feature = {
 };
 
 const NOT_THE_JOB =
-  '(?<!\\b(?:on|to|from|in|of|visit|see|redo|redesign|revamp|update|improve|fix|change) (?:the|my|our|your|this|that) )(?<!\\b(?:old|current|existing|previous|their|your|other|competitor|competitors|competitor\'s) )';
+  '(?<!\\b(?:the|my|our|your|this|that) )(?<!\\b(?:old|current|existing|previous|their|your|other|competitor|competitors|competitor\'s) )';
 
 export const SITE_RE = new RegExp(`${NOT_THE_JOB}\\b(?:web ?site|web ?page|site|web app|portfolio|online store|e-?commerce store)\\b`, 'i');
 
@@ -46,7 +46,7 @@ export const FEATURES: Feature[] = [
   { key: 'newsletter', statement: 'Add a newsletter sign-up', noun: 'a newsletter sign-up', re: /\bnewsletters?(?: sign-?up)?\b/i, effect: 'Adds an email service and consent wording.' },
   { key: 'languages', statement: 'Offer the site in more than one language', noun: 'a second language', re: /\b(?:multi-?lingual|bilingual|two languages|both languages|(?:hindi|marathi|english) (?:and|&) (?:hindi|marathi|english)|(?:hindi|marathi) version)\b/i, effect: 'Every page has to be translated and checked.' },
   { key: 'seo', statement: 'Set up the site for search engines', noun: 'search engine setup', re: /\bseo\b|\b(?:rank|show up|come up) (?:on|in) google\b/i, effect: 'Basic setup is quick. Ranking is ongoing work.' },
-  { key: 'logo', statement: 'Design a logo', noun: 'a logo', re: /\b(?:new |design (?:a |our |my )?)logo\b|\blogo design\b/i, effect: 'A separate design job with its own rounds of changes.' },
+  { key: 'logo', statement: 'Design a logo', noun: 'a logo', re: /(?<!\b(?:our|my|the|your) )\b(?:new |design (?:a |our |my )?)?logo\b|\blogo design\b/i, effect: 'A separate design job with its own rounds of changes.' },
 ];
 
 export type Decision = {

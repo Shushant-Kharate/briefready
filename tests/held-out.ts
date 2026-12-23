@@ -1,6 +1,9 @@
 import type { Labelled } from './requests';
 
-/** 15 more requests, written after the rules were tuned on the first 25 and scored before any further change. */
+/** 15 more requests, written after the rules were tuned on the first 25 and scored before any further change.
+ * First run: 36 of 39 checklist entries supported, 36 of 36 requested items found, 11 of 13 traps kept out, 55 of 55 quotes exact.
+ * The causes were then fixed, so later runs of this set are regression checks and not a fair score.
+ */
 export const HELD_OUT: Labelled[] = [
   { text: 'Hello, we are a small pet shop in Nerul. We would like a website with our services list, a map and customer reviews.', scope: ['site', 'services', 'map', 'testimonials'], notScope: [] },
   { text: 'Create a two page site for my yoga studio. People should be able to book a class. Newsletter not required.', scope: ['site', 'booking'], notScope: ['newsletter'] },

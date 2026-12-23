@@ -121,6 +121,7 @@ export function checkClaim(claim: Claim, sentences: Map<string, Sentence>, claus
     claim,
     evidence: {
       quote: { messageId: sentence.messageId, sentenceId: sentence.id, start: sentence.start + at, end: sentence.start + end, text: sentence.text.slice(at, end) },
+      clause: sentence.text.slice(touched[0]?.start ?? at, touched[touched.length - 1]?.end ?? end).trim().replace(/[.!?,;:]+$/, ''),
       firmness, reason, statement, value: claim.value, source: claim.source,
     },
   };
@@ -133,6 +134,12 @@ function norm2(s: string): string {
 
 const quoteId = (e: Evidence) => `${e.quote.messageId}:${e.quote.start}-${e.quote.end}`;
 export { quoteId };
+
+/** Confirmed work needs only the words that name it. Anything else needs the wording around it. */
+export function shownQuote(p: Point): string | undefined {
+  const last = p.evidence[p.evidence.length - 1];
+  return last && (p.status === 'confirmed' && p.category !== 'date' ? last.quote.text : last.clause);
+}
 
 type Group = { key: string; category: Category; evidence: Evidence[] };
 
@@ -185,7 +192,7 @@ function settle(group: Group, override?: Override): Point {
       reason: 'The client has said two different things. Choose which one stands.',
       question: ordering
         ? DECISIONS.find((d) => d.key === 'ordering-method')!.question
-        : `Earlier you said “${a.quote.text}”${category === 'feature' && a.firmness === 'excluded' ? ' was not needed' : ''}. Has that changed? I want to be sure about ${topic}.`,
+        : `Earlier you said “${a.clause}”. Has that changed? I want to be sure about ${topic}.`,
       effect: featureOf(key)?.effect ?? 'Changes what you are pricing.',
       priority: category === 'date' ? 20 : 10,
     };
