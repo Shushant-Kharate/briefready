@@ -1,84 +1,150 @@
 # BriefReady
 
-**What can I safely put in the estimate?**
+**Know what you agreed to, and prove what changed.**
 
-Paste a client's website request. BriefReady sorts it into what they clearly asked for, what they said vaguely and what nobody has decided, with the client's own words beside each point. Only clear requests reach the deliverables checklist. It also writes a short message with the questions worth asking first.
+Freelancers price website jobs from a few lines of chat, and then the client changes their mind. BriefReady sorts a client's message into what they clearly asked for, what is vague and what nobody has decided, with the client's own words beside each point. When the client replies, it shows every change before anything updates and keeps a history you can send back to them.
 
-Built for CodeUnited India 2026, Round 2, by team Quote First (Shushant Kharate, solo entry).
+- **Live app:** https://briefready-nine-azure.vercel.app/ (no account, no key)
+- **Scores and limits:** https://briefready-nine-azure.vercel.app/results
 
-## Try it
+Built for CodeUnited India 2026 by team Quote First (Shushant Kharate, solo entry).
 
-1. Choose the **Café** example and press **Sort this request**.
-2. Look at Friday. The client asked for it, so it shows as "You have not accepted this yet", not as a deadline.
-3. Press **Use the example reply**, then **Add reply**. Ordering moves out of scope and the menu becomes a PDF link.
-4. Do that once more. The client now contradicts themselves, so both quotes appear side by side and you choose.
+## Try it in two minutes
 
-No account or key is needed.
+1. Choose the **Café** example and press **Sort this request**. "Maybe online ordering later" is not on the checklist, and Friday reads "You have not accepted this yet".
+2. Press **Use the example reply**: `1 yes, 2 no, 3 PDF, 4 I will send them Thursday, 5 zomato.com`. Then press **Preview changes**. Five short answers become five changes you can accept or reject.
+3. Apply them, then press **Mark this version as the estimate**.
+4. Use the next two example replies. The client asks for ordering, then drops it again, in Hinglish. Choose which answer stands.
+5. Scroll to **What changed**: a change note for the client, a comparison of any two versions, and the dated history.
 
-## The rule
+In a hurry? **Open a finished conversation** on the start page does all of this for you.
 
-A client asking for something is not the same as both sides agreeing to it. Rules and an optional AI model can *suggest* points. Code then checks each one:
+## The three Round 3 improvements
 
-1. The quoted words must be in the sentence they claim to come from. If not, the point is dropped.
-2. The whole clause is read. "Maybe", "later", "if" or a question makes it Unclear. "No", "skip" or "abhi nahi" puts it out of scope.
-3. A vague word such as "modern" or "ASAP" is never a requirement.
-4. If the client contradicts themselves, both quotes are shown and the user decides.
-5. Only the user can mark a date or a price as agreed.
-6. Missing decisions come from a fixed website checklist, so the same text always gives the same list.
+The Round 2 version is tagged [`round-2`](https://github.com/Shushant-Kharate/briefready/tree/round-2). [See everything that changed since](https://github.com/Shushant-Kharate/briefready/compare/round-2...main).
+
+| Promised in Round 2 | "Done when" | Where it is proved |
+| --- | --- | --- |
+| **Client replies, with a preview of every change** | A client can answer all five questions in one short message and the user can review and accept the changes without retyping anything | `tests/replies.test.ts`, "five answers in one short message", and `tests/browser.mjs` |
+| **Changed scope, with a decision history** | After a client changes their mind twice, the user can show exactly what changed since the first brief, with the client's words for each change | `tests/history.test.ts`, "a client who changes their mind twice", and `tests/browser.mjs` |
+| **Mixed Hindi and English requests, properly tested** | Results are published for at least 40 mixed-language messages kept apart from tuning | Reading, quoting and Hinglish messages work. The 40-message test has not been run yet. See [Results](#results) |
+
+## What it does
+
+**Sorting a request**
+- Reads English, Hinglish and Hindi in Devanagari, and always quotes the client's original spelling
+- Sorts points into Confirmed, Unclear, Missing and Out of scope
+- Reads the words around each item, so "maybe", "if", questions and refusals never reach the checklist
+- Keeps dates and budgets as "You have not accepted this yet" until the user accepts them
+- Lists anything it can't sort, so nothing is dropped silently
+- Says so when the text doesn't look like a website request
+
+**Client replies**
+- Matches short answers such as "1 yes, 2 PDF, 3 no" to the questions that were sent
+- Knows that "yes" means different things: yes to "Can I leave ordering for later?" takes ordering out
+- Shows each change before it happens: before, after, the client's words and the question they answered
+- Lets the user accept, reject or correct each match, and never overwrites a manual edit
+
+**Changed scope**
+- Marks the version sent as the estimate and labels what is new or changed since
+- Shows both quotes when the client contradicts themselves, and asks again if they change their mind again
+- Keeps a dated history, compares any two versions and shows topics that changed more than once
+- Writes a change note for the client in English or Hinglish. It never makes up a price
+
+**Output and safety**
+- An editable message with up to five questions, in English or Hinglish
+- An editable brief as WhatsApp text or Markdown
+- Undo, which stays on record in the history
+- Work, typed text and an open preview survive a refresh. One button deletes everything
+
+## The rule behind it
+
+A client asking for something is not the same as both sides agreeing to it.
 
 | Sentence | Result |
 | --- | --- |
-| Add checkout. | On the checklist |
-| Don't add checkout. | Out of scope |
-| Maybe add checkout later. | Unclear |
+| Add checkout. | Confirmed |
+| Don't add checkout. / Checkout nahi chahiye. | Out of scope |
+| Maybe add checkout later. / Checkout baad mein dekhenge. | Unclear |
 | Can we add checkout? | Unclear, becomes a question |
 
 ## How it fits together
 
 ```
-message -> sentences and clauses (lib/text.ts)
-        -> suggested points: rules (lib/catalog.ts) + optional Gemini (lib/model.ts)
-        -> check against the client's clause, settle conflicts (lib/analyze.ts)
-        -> brief, checklist and message (lib/brief.ts)
+message ─► words.ts     one spelling for Hinglish and Devanagari, with a map back to the original letters
+        ─► text.ts      sentences and clauses, and how firm each clause is
+        ─► catalog.ts   about 30 kinds of website work and 13 decisions
+        ─► analyze.ts   checks each point against the client's clause and settles messages in order
+reply   ─► answers.ts   which question each short answer belongs to, and what it means there
+        ─► session.ts   runs the reply without saving it (preview), then applies the user's decisions
+        ─► history.ts   snapshots, comparison, repeated changes and the change note
+        ─► brief.ts     checklist, brief and message
 ```
 
-The rules run in the browser. The server route `app/api/analyze` is used only when the user turns Gemini on. It masks emails and phone numbers, validates the answer with Zod, retries once and never logs the message.
+- **The preview can't disagree with the result.** It runs the same calculation as applying the reply, then compares the two briefs. A test checks this.
+- **History is kept, not recalculated.** Each step stores a copy of the brief, so old versions don't change when the rules do.
+- **Everything runs in the browser.** Work is saved in `localStorage` and checked with Zod when it is loaded. Briefs from the Round 2 version still open.
+- **Optional Gemini mode.** `app/api/analyze` can ask Gemini for work the rules missed. Its answers go through the same checks. It is off on the live site.
 
-Stack: Next.js, TypeScript, React, Zod, plain CSS, Vitest, Playwright, axe. Saved work stays in `localStorage`.
+**The hardest part** was the word "no". In "Login nahi, gallery chahiye" the refusal comes after the item, but in "No login, we need a gallery" it comes before. "Kyun nahi" means "why not", "bhool mat jana" means "don't forget", and in "1 yes, 2 no, 3 PDF" the "no" must not reach the PDF. Each of these is a test.
+
+Stack: Next.js, TypeScript, React, Zod, plain CSS, Vitest, Playwright and axe. Hosted on Vercel.
 
 ## Results
 
-Scores count work items, on requests labelled by hand-written expected answers in `tests/`.
+**Mixed Hindi and English.** The test on messages the rules have never seen has not been run yet. Its first score will be published here, whatever it is. On 26 practice messages used while writing the rules, every item came out right, which says little about new messages.
+
+**English**
 
 | | Checklist entries supported | Requested items found | Hedged, refused or questioned items kept out |
 | --- | --- | --- | --- |
-| 15 held-out requests, first run | 36 of 39 | 36 of 36 | 11 of 13 |
-| 25 requests used while tuning, first run | 51 of 54 | 51 of 54 | 25 of 25 |
-| Both sets after fixes | 91 of 91 | 91 of 91 | 38 of 38 |
+| 15 requests kept apart, first run in Round 2 | 36 of 39 | 36 of 36 | 11 of 13 |
+| 25 requests used while tuning, first run in Round 2 | 51 of 54 | 51 of 54 | 25 of 25 |
+| Both sets after fixes, Round 3 | 92 of 92 | 92 of 92 | 38 of 38 |
 
-The first row is the fairest number. The last row only shows that the misses were fixed. These are small sets, and the requests and labels were written with an AI assistant, not collected from real clients.
+The first row is the fairest number. These are small sets, written with an AI assistant and not collected from real clients.
+
+**Automated tests:** 122 pass. Browser tests also run the main journeys at desktop and phone sizes, with an accessibility scan on each screen. They cover nonsense, very long text, repeated clicks, refreshes in the middle of a preview, two open tabs, damaged saved data, and blocked storage and clipboard.
 
 ## Limits
 
-- Website requests only, in English plus a short list of Romanised Hindi phrases.
-- The rules know about 25 kinds of website work. Anything else shows under "not sorted" for the user to add, unless Gemini picks it up.
-- Gemini has been tested with simulated answers only, and is off unless the server has a key.
-- A short reply such as "yes" or "the second one" is not matched to the question it answers.
-- Rate limiting is per server instance, which slows down a script but is not a full defence.
-- Vercel and Google may keep their own request metadata.
+- Website requests only. A mobile app or a logo is noted, but not broken down.
+- The rules know about 30 kinds of website work. Anything else is listed under "Not sorted" for the user to place.
+- Unusual sentences can still be misread, so check every point before quoting.
+- Hindi and English only. No Marathi or other languages.
+- History dates show when something was added to the app, not when the client sent it.
+- Work stays in one browser. There is no account or sync.
+- Gemini mode has been tested with simulated answers only, never with a live key.
 
 ## Run it
 
+You need Node.js 20.9 or newer.
+
 ```
+git clone https://github.com/Shushant-Kharate/briefready.git
+cd briefready
 npm install
 npm run dev         # http://localhost:5210
-npm test            # rules, model and route tests
-npm run evaluate    # the scores above
-npm run build && npm start, then npm run e2e   # browser tests, uses Microsoft Edge
 ```
 
-To turn Gemini on, set `GEMINI_API_KEY`. `GEMINI_MODEL` is optional and defaults to `gemini-flash-latest`.
+```
+npm test            # all automated tests
+npm run evaluate    # the scores above
+npm run build
+npm start           # then, in a second terminal:
+npm run e2e         # browser tests, uses Microsoft Edge (set BROWSER=chrome for Chrome)
+```
+
+No environment variables are needed. To try Gemini mode, set `GEMINI_API_KEY`. `GEMINI_MODEL` is optional.
+
+## Roadmap
+
+1. **Next month: a reply link for clients.** The client opens a link and taps their answers on their phone. The questions travel inside the link, so it needs no account or database, and the answers use the same preview. *For freelancers whose clients ignore long messages. Needs one new page and tests on real phones.*
+2. **Next month: more real messages.** Grow the mixed-language test set with messages from working freelancers, with permission, and publish each new first-run score.
+3. **In three months: more kinds of jobs.** App, design and video projects each need their own list of work and decisions. *For small studios that sell more than websites. Needs input from people who do that work.*
+4. **In three months: Marathi.** It shares its script with Hindi, so the reader can be reused. The words and refusals need a native speaker's review.
+5. **Later: shared briefs.** An optional account, so two people can work on one brief. This is the first step that needs a server and a privacy policy, so it comes last.
 
 ## AI use
 
-Claude (Anthropic) wrote most of the code and tests from the Round 1 plan. Codex (OpenAI) helped with planning in Round 1. Gemini (Google) is the optional model inside the product.
+Claude (Anthropic) wrote most of the code, tests and documents, from plans and decisions by Shushant Kharate. Codex (OpenAI) helped with planning in Round 1. Gemini (Google) is the optional model inside the product.
