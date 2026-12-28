@@ -180,6 +180,62 @@ async function rough() {
   console.log('Nonsense, long text, repeats, refresh, two tabs, old and damaged saves, blocked storage OK');
 }
 
+/** The freelancer copies a link, the client answers it on a phone, and the answers come back through the preview. */
+async function replyLink() {
+  const clip = { permissions: ['clipboard-read', 'clipboard-write'] };
+  const desk = await open(clip);
+  const page = desk.page;
+  await page.goto(url);
+  await page.getByRole('button', { name: 'Café' }).click();
+  await page.getByRole('button', { name: 'Sort this request' }).click();
+  await page.getByRole('button', { name: 'Copy reply link' }).click();
+  await page.getByText('Link copied').waitFor();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(link, /\/reply#[\w-]+$/);
+  assert.ok(link.length < 500, `the link has ${link.length} characters`);
+
+  const client = await open({ ...devices['Pixel 7'], ...clip });
+  const phone = client.page;
+  const requests = [];
+  phone.on('request', (r) => requests.push(r.url()));
+  await phone.goto(link);
+  assert.equal(await phone.locator('.answer li').count(), 5);
+  await fits(phone, 'reply link');
+  await accessible(phone, 'reply link');
+  assert.equal(await phone.getByRole('button', { name: 'Copy answers' }).isDisabled(), true);
+  assert.equal(await phone.getByRole('link', { name: 'Send on WhatsApp' }).count(), 0);
+  await phone.getByRole('button', { name: 'Yes' }).first().click();
+  await phone.getByRole('button', { name: 'No', exact: true }).nth(1).click();
+  await phone.getByRole('button', { name: 'PDF link' }).click();
+  await phone.getByRole('textbox', { name: /^4\./ }).fill('I will send them Thursday');
+  await phone.getByRole('textbox', { name: /^5\./ }).fill('zomato.com');
+  await phone.reload();
+  await phone.getByText('5 of 5 answered').waitFor();
+  await accessible(phone, 'answered reply link');
+  await phone.screenshot({ path: `${shots}/reply-link.png`, fullPage: true });
+  const whatsapp = new URL(await phone.getByRole('link', { name: 'Send on WhatsApp' }).getAttribute('href'));
+  assert.equal(whatsapp.host, 'wa.me');
+  await phone.getByRole('button', { name: 'Copy answers' }).click();
+  const answers = await phone.evaluate(() => navigator.clipboard.readText());
+  assert.equal(whatsapp.searchParams.get('text'), answers.replace(/\r/g, ''));
+  assert.ok(requests.every((r) => !r.includes(link.split('#')[1]) && !/zomato/.test(r)), 'questions and answers never reach a server');
+  await phone.goto(`${link.slice(0, -9)}`);
+  await phone.reload();
+  await phone.getByText('This link is incomplete').waitFor();
+  assert.deepEqual(client.errors, []);
+  await client.context.close();
+
+  await page.getByLabel('Client replied?').fill(answers);
+  await page.getByRole('button', { name: 'Preview changes' }).click();
+  assert.equal(await page.locator('.changes > li').count(), 5);
+  await page.getByRole('button', { name: 'Apply 5 changes' }).click();
+  assert.match(await list(page, 'excluded').innerText(), /Take orders on the site/);
+  await accessible(page, 'after the reply link');
+  assert.deepEqual(desk.errors, []);
+  await desk.context.close();
+  console.log('Reply link: copied, answered on a phone, pasted back and applied OK');
+}
+
 /** The public scores and limits. */
 async function resultsPage() {
   for (const options of [{}, { ...devices['Pixel 7'] }]) {
@@ -307,6 +363,7 @@ try {
     rough(),
     languages(),
     resultsPage(),
+    replyLink(),
   ]);
   const failed = results.filter((r) => r.status === 'rejected');
   for (const f of failed) console.error(f.reason?.stack?.split('\n').slice(0, 12).join('\n'), '\n');

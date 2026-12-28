@@ -178,3 +178,20 @@ th, td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--line);
   .history { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; align-items: start; }
   .history > h2, .history > .estimate { grid-column: 1 / -1; }
 }
+
+.stack { display: grid; gap: 1.5rem; align-content: start; min-width: 0; }
+.link { display: grid; gap: 0.6rem; padding: 1rem; border-radius: 8px; background: var(--chat); }
+.link .small { color: var(--ink); }
+.link a { padding: 0.35rem; font-size: 0.9rem; }
+
+.answer ol { display: grid; gap: 1.75rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+.answer li { display: grid; gap: 0.65rem; padding: 0; }
+.answer .statement { font-size: 1.125rem; }
+.taps { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.taps button { min-height: 2.75rem; padding: 0.5rem 1.1rem; border-color: #8a92a8; font-size: 1rem; }
+.send { display: grid; gap: 0.75rem; margin-top: 1rem; padding: 1.1rem; border-radius: 10px; background: var(--chat); }
+.send h2 { margin: 0; }
+.send .small { color: var(--ink); }
+.send blockquote { margin: 0; padding: 0.8rem 1rem; border-radius: 12px 3px 12px 12px; background: #fff; white-space: pre-wrap; overflow-wrap: anywhere; }
+.send button { min-height: 2.75rem; }
+a.primary { display: inline-flex; align-items: center; border-radius: 6px; text-decoration: none; }

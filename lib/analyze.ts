@@ -250,14 +250,12 @@ function settle(group: Group, override?: Override): Point {
     const [a, b] = conflict;
     const topic = category === 'date' ? 'the launch date' : category === 'budget' ? 'the budget' : nounOf(key, b.statement);
     const topicHi = category === 'date' ? 'launch date' : category === 'budget' ? 'budget' : nounHi(key, b.statement);
-    const ordering = key === 'ordering' && b.firmness === 'requested' && a.firmness === 'excluded';
-    const method = DECISIONS.find((d) => d.key === 'ordering-method')!;
     return {
       ...base, statement: category === 'date' ? `Launch date: ${a.statement} or ${b.statement}?` : category === 'budget' ? `Budget: ${a.statement} or ${b.statement}?` : b.statement,
       status: 'unclear', tag: 'Conflict', conflict,
       reason: 'The client has said two different things. Choose which one stands.',
-      question: ordering ? method.question : `Earlier you said “${a.clause}”. Has that changed? I want to be sure about ${topic}.`,
-      questionHi: ordering ? method.hi : `Pehle aapne kaha tha “${a.clause}”. Kya ab yeh badal gaya hai? ${topicHi.charAt(0).toUpperCase() + topicHi.slice(1)} pakka karna hai.`,
+      question: `Earlier you said “${a.clause}”. Has that changed? I want to be sure about ${topic}.`,
+      questionHi: `Pehle aapne kaha tha “${a.clause}”. Kya ab yeh badal gaya hai? ${topicHi.charAt(0).toUpperCase() + topicHi.slice(1)} pakka karna hai.`,
       yes: 'later', no: 'earlier',
       effect: featureOf(key)?.effect ?? 'Changes what you are pricing.',
       priority: category === 'date' ? 20 : 10,

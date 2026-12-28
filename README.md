@@ -17,6 +17,8 @@ Built for CodeUnited India 2026 by team Quote First (Shushant Kharate, solo entr
 4. Use the next two example replies. The client asks for ordering, then drops it again, in Hinglish. Choose which answer stands.
 5. Scroll to **What changed**: a change note for the client, a comparison of any two versions, and the dated history.
 
+To see it from the client's side, press **See what the client sees** under the message.
+
 In a hurry? **Open a finished conversation** on the start page does all of this for you.
 
 ## The three Round 3 improvements
@@ -42,6 +44,7 @@ The Round 2 version is tagged [`round-2`](https://github.com/Shushant-Kharate/br
 **Client replies**
 - Matches short answers such as "1 yes, 2 PDF, 3 no" to the questions that were sent
 - Knows that "yes" means different things: yes to "Can I leave ordering for later?" takes ordering out
+- Makes a reply link: the client taps answers on their phone and sends them back on WhatsApp
 - Shows each change before it happens: before, after, the client's words and the question they answered
 - Lets the user accept, reject or correct each match, and never overwrites a manual edit
 
@@ -76,6 +79,7 @@ message ─► words.ts     one spelling for Hinglish and Devanagari, with a map
         ─► catalog.ts   about 30 kinds of website work and 13 decisions
         ─► analyze.ts   checks each point against the client's clause and settles messages in order
 reply   ─► answers.ts   which question each short answer belongs to, and what it means there
+        ─► link.ts      puts the questions inside a link, and the client's taps back into a short reply
         ─► session.ts   runs the reply without saving it (preview), then applies the user's decisions
         ─► history.ts   snapshots, comparison, repeated changes and the change note
         ─► brief.ts     checklist, brief and message
@@ -83,6 +87,7 @@ reply   ─► answers.ts   which question each short answer belongs to, and wha
 
 - **The preview can't disagree with the result.** It runs the same calculation as applying the reply, then compares the two briefs. A test checks this.
 - **History is kept, not recalculated.** Each step stores a copy of the brief, so old versions don't change when the rules do.
+- **The reply link needs no server.** The questions sit after the `#`, which browsers don't send. The client sends the answers back themselves. A browser test checks that neither reaches the server.
 - **Everything runs in the browser.** Work is saved in `localStorage` and checked with Zod when it is loaded. Briefs from the Round 2 version still open.
 - **Optional Gemini mode.** `app/api/analyze` can ask Gemini for work the rules missed. Its answers go through the same checks. It is off on the live site.
 
@@ -104,7 +109,7 @@ Stack: Next.js, TypeScript, React, Zod, plain CSS, Vitest, Playwright and axe. H
 
 The first row is the fairest number. These are small sets, written with an AI assistant and not collected from real clients.
 
-**Automated tests:** 122 pass. Browser tests also run the main journeys at desktop and phone sizes, with an accessibility scan on each screen. They cover nonsense, very long text, repeated clicks, refreshes in the middle of a preview, two open tabs, damaged saved data, and blocked storage and clipboard.
+**Automated tests:** 139 pass. Browser tests also run the main journeys at desktop and phone sizes, with an accessibility scan on each screen. They cover nonsense, very long text, repeated clicks, refreshes in the middle of a preview, two open tabs, damaged saved data, and blocked storage and clipboard.
 
 ## Limits
 
@@ -113,6 +118,7 @@ The first row is the fairest number. These are small sets, written with an AI as
 - Unusual sentences can still be misread, so check every point before quoting.
 - Hindi and English only. No Marathi or other languages.
 - History dates show when something was added to the app, not when the client sent it.
+- The reply link doesn't update the brief by itself. The client's answers come back on WhatsApp and the user pastes them in.
 - Work stays in one browser. There is no account or sync.
 - Gemini mode has been tested with simulated answers only, never with a live key.
 
@@ -139,7 +145,7 @@ No environment variables are needed. To try Gemini mode, set `GEMINI_API_KEY`. `
 
 ## Roadmap
 
-1. **Next month: a reply link for clients.** The client opens a link and taps their answers on their phone. The questions travel inside the link, so it needs no account or database, and the answers use the same preview. *For freelancers whose clients ignore long messages. Needs one new page and tests on real phones.*
+1. **Next month: answers that arrive by themselves.** Today the client sends link answers on WhatsApp and the user pastes them in. The next step is a short-lived mailbox that holds encrypted answers until the freelancer opens them. *For freelancers with several clients at once. Needs a small server store, automatic deletion and a privacy note.*
 2. **Next month: more real messages.** Grow the mixed-language test set with messages from working freelancers, with permission, and publish each new first-run score.
 3. **In three months: more kinds of jobs.** App, design and video projects each need their own list of work and decisions. *For small studios that sell more than websites. Needs input from people who do that work.*
 4. **In three months: Marathi.** It shares its script with Hindi, so the reader can be reused. The words and refusals need a native speaker's review.

@@ -27,10 +27,12 @@ function numbered(original: string, count: number): Piece[] {
     found.push({ n, at, from, firm: /[.):=]/.test(m[3]) && separated, unit: UNIT.test(text.slice(from)) });
   }
   const kept: typeof found = [];
-  found.forEach((f, i) => {
+  // With clear labels such as "1." and "2.", a bare number is part of an answer.
+  const labels = found.filter((f) => f.firm).length > 1 ? found.filter((f) => f.firm) : found;
+  labels.forEach((f, i) => {
     const previous = kept[kept.length - 1]?.n ?? 0;
     if (f.n <= previous) return;
-    const fills = f.n === previous + 1 && found.slice(i + 1).some((x) => x.n === f.n + 1 && !x.unit);
+    const fills = f.n === previous + 1 && labels.slice(i + 1).some((x) => x.n === f.n + 1 && !x.unit);
     if (f.unit && !f.firm && !fills) return;
     // With no comma or line break before it, a number only counts if it is the next one.
     if (!/(?:^|[\n,;.!?]\s*)$/.test(text.slice(0, f.at)) && f.n !== previous + 1) return;
@@ -165,7 +167,11 @@ export function understand(answer: Answer, raw: string, has: Set<string>): Meani
     if (outcome === 'out') return settled('excluded', answer.statement, 'The client agreed to leave it out of this version');
     return { kind: 'open', why: 'Couldn’t tell if this is a yes or a no' };
   }
-  if (answer.sides && outcome) {
+  if (answer.sides) {
+    // "Skip it" and "add it" name a side without a yes or no.
+    const named = OUT.test(text) ? 'excluded' : IN.test(text) ? 'requested' : undefined;
+    if (!outcome && named && answer.category === 'feature') outcome = answer.sides[1].firmness === named ? 'later' : 'earlier';
+    if (!outcome) return has.has(key) ? { kind: 'read' } : { kind: 'open', why: 'Couldn’t tell which of the two stands' };
     const side = answer.sides[outcome === 'later' ? 1 : 0];
     return settled(side.firmness, side.statement, outcome === 'later' ? 'The client confirmed the change' : 'The client kept the earlier decision', side.value);
   }
@@ -183,6 +189,8 @@ export function understand(answer: Answer, raw: string, has: Set<string>): Meani
     if (amount) return settled('requested', raw.trim(), 'The amount the client gave', amount[1].replace(/,/g, ''));
     return { kind: 'open', why: yes ? 'The client said yes but gave no amount' : 'No amount found in the answer' };
   }
+  if (key === 'hosting' && outcome === 'in') return settled('requested', 'Set up the domain and hosting', 'The client asked you to set it up', 'needs');
+  if (key === 'hosting' && outcome === 'out') return settled('requested', 'The client will arrange the domain and hosting', 'The client said they will do it', 'client');
   if (outcome === 'has') return settled('requested', 'The client already has a domain or hosting', 'The client said yes', 'has');
   if (outcome === 'none') return settled('conditional', 'No domain or hosting yet', NONE_YET, 'none');
   if (has.has(key) || (key === 'content' && has.has('client-sends')) || (key === 'features' && has.has('*')) || (key === 'pages' && (has.has('*') || has.has('site')))) return { kind: 'read' };
