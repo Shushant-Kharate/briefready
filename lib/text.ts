@@ -80,7 +80,9 @@ const BOUNDARY = new RegExp(
     '\\s[-–—]\\s',
     '\\s(?=(?:but|however|though|and then|plus|lekin|magar|warna|kyunki)\\s)',
     "\\s(?=(?:and|or)\\s+(?:maybe|perhaps|possibly|probably|no|not|don'?t|do not|skip|we|i|please|can|could|a|an|the|our|then|later|shayad)\\b)",
-    "\\s(?=(?:with no|without|maybe|perhaps|possibly|no|not|don'?t|do not|skip|except|because|since|so that|so (?:we|i|people|customers|visitors|users)|if|agar|bina|jisme|jismein)\\s)",
+    "\\s(?=(?:with no|without|maybe|perhaps|possibly|no|not|don'?t|do not|skip|except|because|since|so that|so (?:we|i|people|customers|visitors|users)|if|agar|jisme|jismein)\\s)",
+    // "bina login" refuses what follows it. "login ke bina" refuses what came before.
+    '(?<!\\bke)\\s(?=bina\\s)',
     '(?<=\\bke bina)\\s',
     // Hindi puts the verb last, so a new item can start right after it with no comma.
     '(?<=\\b(?:chahiye|karo|daalo|lagao|banao|rakho|hatao|nahi|(?:kar|bana|daal|laga|rakh|hata|rehne) (?:do|doo|dena)))\\s+(?!(?:chahiye|hai|hain|hoga|hogi|ho|tha|thi|the|karo|karna|karni|kar|do|doo|dena|de|ki|ka|ke|ko|jo|jaldi|abhi|tak|bhi|to|toh|na|nahi|mein|me|please|yaar|sir|ji|bhai|rakho|daalo|lagao|banao|zaroori|zaroorat|pata|for|by|with|on|in)\\b)(?=\\S)',

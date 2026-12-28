@@ -42,7 +42,7 @@ describe('analyze route', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('secret detail', { status: 500 })));
     vi.spyOn(console, 'error').mockImplementation(() => {});
     expect((await post({ messages: [] }, '2.2.2.2')).status).toBe(400);
-    expect((await post({ messages: [{ id: 'm1', text: 'x'.repeat(4001) }] }, '2.2.2.2')).status).toBe(400);
+    expect((await post({ messages: [{ id: 'm1', text: 'x'.repeat(10_001) }] }, '2.2.2.2')).status).toBe(400);
     const failed = await post({ messages }, '3.3.3.3');
     expect(failed.status).toBe(502);
     expect(await failed.text()).not.toContain('secret');

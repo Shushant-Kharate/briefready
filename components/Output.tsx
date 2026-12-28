@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
-import { buildBrief, buildMessage, defaultQuestions, questions } from '@/lib/brief';
-import type { Point } from '@/lib/types';
+import { useEffect, useState } from 'react';
+import { buildBrief, buildMessage, type Question } from '@/lib/brief';
+import type { Lang, Point } from '@/lib/types';
+
+type DraftProps = { id: string; title: string; generated: string; rows: number; onCopied?: () => void; children?: React.ReactNode };
 
 /** Generated text the user can edit. Their version stays until they ask for a fresh one. */
-function Draft({ id, title, generated, rows, children }: { id: string; title: string; generated: string; rows: number; children?: React.ReactNode }) {
+export function Draft({ id, title, generated, rows, onCopied, children }: DraftProps) {
   const [edit, setEdit] = useState<{ text: string; basis: string } | null>(null);
   const [copied, setCopied] = useState<'' | 'yes' | 'no'>('');
   const text = edit?.text ?? generated;
   useEffect(() => setCopied(''), [text]);
 
   async function copy() {
+    onCopied?.();
     try {
       await navigator.clipboard.writeText(text);
       setCopied('yes');
@@ -39,16 +42,27 @@ function Draft({ id, title, generated, rows, children }: { id: string; title: st
   );
 }
 
-export default function Output({ points, session }: { points: Point[]; session: string }) {
+type Props = {
+  points: Point[];
+  unread: string[];
+  all: Question[];
+  picked: string[];
+  lang: Lang;
+  onPick: (key: string, on: boolean) => void;
+  onLang: (lang: Lang) => void;
+  onCopied: () => void;
+};
+
+export default function Output({ points, unread, all, picked, lang, onPick, onLang, onCopied }: Props) {
   const [format, setFormat] = useState<'text' | 'markdown'>('text');
-  const [choice, setChoice] = useState<Record<string, boolean>>({});
-  const all = useMemo(() => questions(points), [points]);
-  const defaults = defaultQuestions(all);
-  const picked = all.filter((q) => choice[q.key] ?? defaults.includes(q.key)).map((q) => q.key);
 
   return (
-    <div className="outputs" key={session}>
-      <Draft id="message" title="Message to send" generated={buildMessage(points, picked)} rows={12}>
+    <div className="outputs" id="outputs">
+      <Draft id="message" title="Message to send" generated={buildMessage(points, picked, lang)} rows={13} onCopied={onCopied}>
+        <div className="row" role="group" aria-label="Message language">
+          <button aria-pressed={lang === 'en'} onClick={() => onLang('en')}>English</button>
+          <button aria-pressed={lang === 'hi'} onClick={() => onLang('hi')}>Hinglish</button>
+        </div>
         {all.length > 0 && (
           <details open>
             <summary>Questions ({picked.length} of {all.length} included)</summary>
@@ -56,7 +70,7 @@ export default function Output({ points, session }: { points: Point[]; session: 
               {all.map((q) => (
                 <li key={q.key}>
                   <label className="check">
-                    <input type="checkbox" checked={picked.includes(q.key)} onChange={(e) => setChoice((c) => ({ ...c, [q.key]: e.target.checked }))} />
+                    <input type="checkbox" checked={picked.includes(q.key)} onChange={(e) => onPick(q.key, e.target.checked)} />
                     <span>{q.text}<small>{q.effect}</small></span>
                   </label>
                 </li>
@@ -65,7 +79,7 @@ export default function Output({ points, session }: { points: Point[]; session: 
           </details>
         )}
       </Draft>
-      <Draft id="brief" title="Draft brief" generated={buildBrief(points, format)} rows={24}>
+      <Draft id="brief" title="Draft brief" generated={buildBrief(points, format, unread)} rows={24}>
         <div className="row" role="group" aria-label="Brief format">
           <button aria-pressed={format === 'text'} onClick={() => setFormat('text')}>WhatsApp text</button>
           <button aria-pressed={format === 'markdown'} onClick={() => setFormat('markdown')}>Markdown</button>

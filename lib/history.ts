@@ -1,4 +1,4 @@
-import { shownQuote } from './analyze';
+import { spoken } from './analyze';
 import type { Category, Lang, Point, Status, Tag } from './types';
 
 /** A point as it stood at one moment. Kept whole, so an old version never changes when the rules do. */
@@ -20,7 +20,7 @@ export type Entry = {
 };
 
 export const snap = (points: Point[]): Snap[] =>
-  points.map((p) => ({ key: p.key, category: p.category, statement: p.statement, status: p.status, tag: p.tag, ...(p.evidence.length ? { words: shownQuote(p) } : {}) }));
+  points.map((p) => ({ key: p.key, category: p.category, statement: p.statement, status: p.status, tag: p.tag, ...(p.evidence.length ? { words: spoken(p) } : {}) }));
 
 const same = (a: Snap, b: Snap) => a.statement === b.statement && a.status === b.status && a.tag === b.tag;
 

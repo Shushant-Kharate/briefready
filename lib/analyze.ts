@@ -189,6 +189,13 @@ export function shownQuote(p: Point): string | undefined {
   return last && (p.status === 'confirmed' && p.category !== 'date' ? last.quote.text : last.clause);
 }
 
+/** The same words, with the question added when a bare "yes" would mean nothing on its own. */
+export function spoken(p: Point): string | undefined {
+  const words = shownQuote(p);
+  const question = p.evidence[p.evidence.length - 1]?.answers;
+  return words && question && words.split(/\s+/).length <= 2 ? `${words}” to “${question}` : words;
+}
+
 type Group = { key: string; category: Category; evidence: Evidence[] };
 
 const featureOf = (key: string) => FEATURES.find((f) => f.key === key);
@@ -442,7 +449,7 @@ export function analyze(
     // "Need an admin panel so we can update it": the reason doesn't weaken the request.
     if (evidence.reason.startsWith('Explains a reason') && groups.get(claim.key)?.evidence.some((e) => e.firmness === 'requested' && e.quote.messageId === evidence.quote.messageId)) return;
     const answer = answerAt(evidence.quote.messageId, start);
-    if (answer && (TARGET[answer.key] ?? answer.key) === claim.key) evidence.answers = answer.text;
+    if (answer && ((TARGET[answer.key] ?? answer.key) === claim.key || (answer.key === 'content' && claim.key === 'client-sends'))) evidence.answers = answer.text;
     push(claim.key, claim.category, evidence);
   };
   claims.forEach(accept);
@@ -456,6 +463,7 @@ export function analyze(
   }
   const order = (e: Evidence) => messages.findIndex((m) => m.id === e.quote.messageId) * 1e6 + e.quote.start;
   for (const g of groups.values()) g.evidence.sort((a, b) => order(a) - order(b));
+  const used = [...groups.values()].flatMap((g) => g.evidence.map((e) => e.quote));
   // Once "modern" has been answered with a reference, the vague word has done its job.
   for (const key of settled) if (TARGET[key] && (key === 'vague-size' || groups.has(TARGET[key]))) groups.delete(key);
 
@@ -530,7 +538,6 @@ export function analyze(
     });
   }
   points.sort((a, b) => a.priority - b.priority);
-  const used = [...groups.values()].flatMap((g) => g.evidence.map((e) => e.quote));
   const answers = messages.flatMap((m) => (m.answers ?? []).map((a) => ({ messageId: m.id, start: a.start, end: a.end })));
   return { points, sentences, dropped, unread: unreadParts(sentences, clauses, used, answers), open };
 }

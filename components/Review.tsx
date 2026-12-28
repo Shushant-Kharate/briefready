@@ -1,0 +1,129 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { cutsFor, matchAnswers } from '@/lib/answers';
+import { standing } from '@/lib/history';
+import { preview, type Decision, type Row, type Session } from '@/lib/session';
+import type { Answer, Asked, Message } from '@/lib/types';
+
+type Props = {
+  session: Session;
+  text: string;
+  asked: Asked[];
+  /** False when the questions were never copied, so the match is against the ones ticked now. */
+  copied: boolean;
+  onApply: (message: Message, rows: Row[], decisions: Record<string, Decision>) => void;
+  onCancel: () => void;
+};
+
+const usual = (row: Row): Decision => (row.conflict ? 'open' : row.yours ? 'reject' : 'accept');
+
+export default function Review({ session, text, asked, copied, onApply, onCancel }: Props) {
+  const match = useMemo(() => matchAnswers(text, asked), [text, asked]);
+  /** Which question each piece answers. The user can correct it. */
+  const [links, setLinks] = useState<Record<number, string>>({});
+  const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+
+  const pieces = match.answers.length ? match.answers.map(({ start, end, key }) => ({ start, end, key })) : match.unclear ? [{ start: 0, end: text.length, key: '' }] : [];
+  const message = useMemo<Message>(() => {
+    const answers = pieces.flatMap<Answer>((p) => {
+      const q = asked.find((x) => x.key === (links[p.start] ?? p.key));
+      return q ? [{ ...q, start: p.start, end: p.end }] : [];
+    });
+    return { id: `m${session.messages.length + 1}`, text, answers, cuts: cutsFor(text, answers) };
+  }, [text, asked, links, match, session.messages.length]);
+
+  const result = useMemo(() => preview(session, message), [session, message]);
+  const decided = (row: Row) => decisions[row.key] ?? usual(row);
+  const rejected = result.rows.filter((r) => !r.yours && decided(r) === 'reject').map((r) => r.key);
+  const follow = useMemo(() => (rejected.length ? preview(session, { ...message, skip: rejected }).follow : result.follow), [session, message, result, rejected.join()]);
+  const taking = result.rows.filter((r) => decided(r) === 'accept' || decided(r) === 'later').length;
+  const set = (key: string, d: Decision) => setDecisions((s) => ({ ...s, [key]: d }));
+
+  return (
+    <section className="review-reply" aria-labelledby="review-h">
+      <h2 id="review-h" ref={heading} tabIndex={-1}>Review what this reply changes</h2>
+      <p>Nothing has changed yet. Check each line, then apply.</p>
+      <blockquote>{text}</blockquote>
+
+      {pieces.length > 0 && (
+        <details className="matched" open={match.how !== 'numbers'}>
+          <summary>{match.unclear ? 'Which question does this answer?' : `${pieces.length} ${pieces.length === 1 ? 'answer' : 'answers'} matched to your questions`}</summary>
+          {!copied && <p className="small">You haven’t copied the questions from here, so this uses the ones ticked now.</p>}
+          {match.how === 'order' && <p className="small">There were no numbers, so the answers were matched in order. Please check them.</p>}
+          <ul>
+            {pieces.map((p) => (
+              <li key={p.start}>
+                <q>{text.slice(p.start, p.end)}</q>
+                <label>
+                  <span className="sr">Question answered by “{text.slice(p.start, p.end)}”</span>
+                  <select value={links[p.start] ?? p.key} onChange={(e) => setLinks((s) => ({ ...s, [p.start]: e.target.value }))}>
+                    <option value="">Not an answer to a question</option>
+                    {asked.map((q, i) => <option key={q.key} value={q.key}>{i + 1}. {q.text}</option>)}
+                  </select>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {result.rows.length ? (
+        <ul className="changes">
+          {result.rows.map((row) => {
+            const d = decided(row);
+            const name = row.after?.statement ?? row.before?.statement ?? '';
+            const option = (value: Decision, label: string) => (
+              <button aria-pressed={d === value} aria-label={`${label}: ${name}`} onClick={() => set(row.key, value)}>{label}</button>
+            );
+            return (
+              <li key={row.key} className={d === 'reject' && !row.yours ? 'off' : ''} data-key={row.key}>
+                <p className="statement">{name}</p>
+                {row.before && !row.conflict && standing(row.before) === standing(row.after) ? <p className="move"><span className={`chip ${row.after?.status}`}>{standing(row.after)}</span> <span className="small">Details updated</span></p> : <p className="move">
+                  <span className={`chip ${row.before?.status ?? 'none'}`}>{row.before ? standing(row.before) : 'New'}</span>
+                  <span aria-hidden="true">→</span><span className="sr">changes to</span>
+                  <span className={`chip ${row.conflict ? 'conflict' : row.after?.status ?? 'none'}`}>{standing(row.after)}</span>
+                </p>}
+                {row.before && row.after && row.before.statement !== row.after.statement && <p className="small">Was: {row.before.statement}</p>}
+                {row.question && <p className="small">You asked: {row.question}</p>}
+                <p><q>{row.words}</q></p>
+                {row.conflict && <p className="small">Earlier the client said <q>{row.conflict.earlier}</q></p>}
+                {row.yours && <p className="alert">You edited this point. Your version stays unless you change it here.</p>}
+                <div className="actions" role="group" aria-label={`Decision for ${name}`}>
+                  {row.conflict ? <>{option('later', 'Use the new answer')}{option('earlier', 'Keep the earlier one')}{option('open', 'Decide later')}</>
+                    : row.yours ? <>{option('reject', 'Keep my version')}{option('accept', 'Use the client’s')}</>
+                    : <>{option('accept', 'Accept')}{option('reject', 'Reject')}</>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : <p>This reply doesn’t change any point. You can still add it to the conversation.</p>}
+
+      {follow.length > 0 && (
+        <div className="aside">
+          <h3>Because of these changes</h3>
+          <ul>{follow.map((f) => <li key={f.key}>{(f.after ?? f.before)!.statement}: {f.after ? standing(f.after).toLowerCase() : 'no longer needed'}</li>)}</ul>
+        </div>
+      )}
+      {result.open.length > 0 && (
+        <div className="aside">
+          <h3>Still open</h3>
+          <ul>{result.open.map((o) => <li key={o.key}><q>{o.words}</q> {o.why}. <span className="small">{o.question}</span></li>)}</ul>
+        </div>
+      )}
+      {result.unread.length > 0 && (
+        <div className="aside">
+          <h3>Not sorted</h3>
+          <p className="small">These words matched no rule. They’ll be listed under “Not sorted” for you to place.</p>
+          <ul>{result.unread.map((u) => <li key={u.id}><q>{u.text}</q></li>)}</ul>
+        </div>
+      )}
+
+      <div className="row">
+        <button className="primary" onClick={() => onApply(message, result.rows, decisions)}>{taking ? `Apply ${taking} ${taking === 1 ? 'change' : 'changes'}` : 'Add reply without changes'}</button>
+        <button onClick={onCancel}>Back to editing the reply</button>
+      </div>
+    </section>
+  );
+}

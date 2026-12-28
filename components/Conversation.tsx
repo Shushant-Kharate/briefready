@@ -1,16 +1,16 @@
-import { useState } from 'react';
 import { MAX_CHARS } from '@/lib/schema';
-import type { Message, Point, Sentence } from '@/lib/types';
+import { moment } from '@/lib/history';
+import type { Message, Point } from '@/lib/types';
 
 type Props = {
   messages: Message[];
-  sentences: Sentence[];
   points: Point[];
   selected: string | null;
   onSelect: (key: string) => void;
-  onReply?: (text: string) => void;
-  onSort: (text: string) => void;
-  sorted: string[];
+  reply: string;
+  setReply: (text: string) => void;
+  onReview?: () => void;
+  onRestore: (message: Message) => void;
   sample?: string;
 };
 
@@ -29,10 +29,9 @@ function marksFor(message: Message, points: Point[]): Mark[] {
 const tone = (p: Point) => (p.tag === 'Conflict' ? 'conflict' : p.status);
 const label = { confirmed: 'confirmed', unclear: 'unclear', missing: 'missing', excluded: 'out of scope', conflict: 'conflict' };
 
-export default function Conversation({ messages, sentences, points, selected, onSelect, onReply, onSort, sorted, sample }: Props) {
-  const [reply, setReply] = useState('');
-  const used = new Set(points.flatMap((p) => p.evidence.map((e) => e.quote.sentenceId)));
-  const unread = sentences.filter((s) => !used.has(s.id) && !sorted.includes(s.text));
+export default function Conversation({ messages, points, selected, onSelect, reply, setReply, onReview, onRestore, sample }: Props) {
+  const over = reply.length > MAX_CHARS;
+  const repeat = reply.trim() !== '' && messages.some((m) => m.text === reply.trim());
 
   return (
     <section className="chat" aria-label="Client’s messages">
@@ -55,28 +54,23 @@ export default function Conversation({ messages, sentences, points, selected, on
         parts.push(message.text.slice(from));
         return (
           <div key={message.id} className="bubble">
-            <span className="who">{i === 0 ? 'Client’s request' : `Client’s reply ${i}`}</span>
+            <span className="who">{i === 0 ? 'Client’s request' : `Client’s reply ${i}`}{message.at ? `, added ${moment(message.at)}` : ''}</span>
             <p>{parts}</p>
+            {!!message.skip?.length && (
+              <p className="small">You rejected {message.skip.length} {message.skip.length === 1 ? 'change' : 'changes'} from this message. <button className="quiet" onClick={() => onRestore(message)}>Bring back</button></p>
+            )}
           </div>
         );
       })}
 
-      {unread.length > 0 && (
-        <details className="unread">
-          <summary>{unread.length} {unread.length === 1 ? 'sentence' : 'sentences'} not sorted</summary>
-          <p className="small">The rules found nothing to list here. If one matters, add it yourself.</p>
-          <ul>
-            {unread.map((s) => <li key={s.id}><span>{s.text}</span><button onClick={() => onSort(s.text)}>Add to Unclear</button></li>)}
-          </ul>
-        </details>
-      )}
-
-      {onReply ? (
-        <form className="reply" onSubmit={(e) => { e.preventDefault(); if (reply.trim()) { onReply(reply.trim()); setReply(''); } }}>
+      {onReview ? (
+        <form className="reply" onSubmit={(e) => { e.preventDefault(); if (reply.trim() && !over) onReview(); }}>
           <label htmlFor="reply">Client replied?</label>
-          <textarea id="reply" rows={3} maxLength={MAX_CHARS} value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Paste the reply to update the lists" />
+          <textarea id="reply" rows={3} value={reply} aria-invalid={over} onChange={(e) => setReply(e.target.value)} placeholder="Paste the reply. Short ones like “1 yes, 2 PDF” work too" />
+          {over && <p className="alert">This reply is over {MAX_CHARS.toLocaleString('en-IN')} characters. Shorten it first.</p>}
+          {repeat && <p className="alert">You’ve already added a message with exactly these words.</p>}
           <div className="row">
-            <button className="second" disabled={!reply.trim()}>Add reply</button>
+            <button className="second" disabled={!reply.trim() || over}>Preview changes</button>
             {sample && !reply && <button type="button" className="quiet" onClick={() => setReply(sample)}>Use the example reply</button>}
           </div>
         </form>

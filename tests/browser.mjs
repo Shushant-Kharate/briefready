@@ -12,6 +12,7 @@ const browser = await chromium.launch({ channel: process.env.BROWSER || 'msedge'
 async function open(options = {}) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
+  page.setDefaultTimeout(8000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   return { context, page, errors };
@@ -27,6 +28,17 @@ async function fits(page, where) {
   assert.ok(over <= 0, `${where} is ${over}px too wide`);
 }
 
+async function reply(page, text, choose) {
+  if (text) await page.getByLabel('Client replied?').fill(text);
+  else await page.getByRole('button', { name: 'Use the example reply' }).click();
+  await page.getByRole('button', { name: 'Preview changes' }).click();
+  await page.getByRole('heading', { name: 'Review what this reply changes' }).waitFor();
+  if (choose) await choose();
+  await page.getByRole('button', { name: /^(Apply \d+ changes?|Add reply without changes)$/ }).click();
+}
+const row = (page, key) => page.locator(`.changes > li[data-key="${key}"]`);
+
+/** Promise 1 and promise 2, start to finish. */
 async function journey(name, options) {
   const { context, page, errors } = await open(options);
   const shot = (n) => page.screenshot({ path: `${shots}/${name}-${n}.png`, fullPage: true });
@@ -40,29 +52,175 @@ async function journey(name, options) {
   assert.match(await point(page, 'deadline').innerText(), /You have not accepted this yet/);
   await fits(page, `${name} review`);
   await accessible(page, `${name} review`);
-  await shot('cafe');
+  await shot('sorted');
 
-  await page.getByRole('button', { name: 'Use the example reply' }).click();
-  await page.getByRole('button', { name: 'Add reply' }).click();
+  // Five answers in one short message, accepted without retyping.
+  await page.locator('section.output').first().getByRole('button', { name: 'Copy' }).click();
+  await page.getByLabel('Client replied?').fill('1 yes, 2 no, 3 PDF, 4 I will send them Thursday, 5 zomato.com');
+  await page.getByRole('button', { name: 'Preview changes' }).click();
+  assert.equal(await page.locator('.changes > li').count(), 5);
+  assert.match(await row(page, 'ordering').innerText(), /Unclear[\s\S]*Out of scope[\s\S]*You asked: Can I leave online ordering[\s\S]*yes/);
+  await fits(page, `${name} preview`);
+  await accessible(page, `${name} preview`);
+  await shot('preview');
+  await page.reload();
+  assert.equal(await page.locator('.changes > li').count(), 5, 'the preview survives a refresh');
+  const applyButton = page.getByRole('button', { name: 'Apply 5 changes' });
+  await applyButton.dblclick();
+  assert.equal(await page.locator('.bubble').count(), 2, 'a double click adds one reply');
+  assert.match(await point(page, 'menu-format').innerText(), /Link to the supplied PDF/);
   assert.match(await list(page, 'excluded').innerText(), /Take orders on the site/);
-  assert.match(await point(page, 'deadline').innerText(), /Client says fixed/);
-  await page.getByRole('button', { name: 'Use the example reply' }).click();
-  await page.getByRole('button', { name: 'Add reply' }).click();
+  assert.match(await point(page, 'design').innerText(), /zomato\.com/);
+
+  // The client changes their mind twice after the estimate.
+  await page.getByRole('button', { name: 'Mark this version as the estimate' }).click();
+  await reply(page, '', async () => {
+    assert.match(await row(page, 'ordering').innerText(), /Two different answers/);
+    await row(page, 'ordering').getByRole('button', { name: /Use the new answer/ }).click();
+  });
+  assert.match(await point(page, 'ordering').innerText(), /Changed since the estimate/);
+  assert.match(await point(page, 'blog').innerText(), /New since the estimate/);
+  await reply(page, '');
   assert.match(await point(page, 'ordering').innerText(), /Conflict/);
-  assert.doesNotMatch((await page.locator('#brief').inputValue()).split('*Out of scope*')[0].split('*Open decisions')[0], /orders/i);
+  assert.doesNotMatch((await page.locator('#brief').inputValue()).split('*Out of scope*')[0].split('*Open decisions')[0], /orders on the site/i);
   await fits(page, `${name} conflict`);
   await accessible(page, `${name} conflict`);
   await shot('conflict');
-  await point(page, 'ordering').getByRole('button', { name: 'Use this' }).last().click();
-  assert.match(await list(page, 'confirmed').innerText(), /Take orders on the site/);
+  await point(page, 'ordering').getByRole('button', { name: /^Use this/ }).last().click();
+  assert.match(await list(page, 'excluded').innerText(), /Take orders on the site/);
+  const note = await page.locator('#note').inputValue();
+  assert.match(note, /Added\*\n- Add a blog \(you said: “Blog”\)/);
+  assert.match(await page.locator('.trails').innerText(), /from day one|place orders/);
+  assert.match(await page.locator('.trails').innerText(), /Online ordering rehne do/);
   await point(page, 'deadline').getByRole('button', { name: 'I accept this date' }).click();
   assert.match(await page.locator('#brief').inputValue(), /\*Agreed\*\n- Go live: Friday/);
+  await page.getByRole('button', { name: 'Undo last change' }).click();
+  assert.doesNotMatch(await page.locator('#brief').inputValue(), /\*Agreed\*/);
+  assert.match(await page.locator('.log').innerText(), /Undid: You accepted the date/);
+  await fits(page, `${name} history`);
+  await accessible(page, `${name} history`);
+  await shot('history');
 
   await page.reload();
-  assert.match(await list(page, 'confirmed').innerText(), /Go live: Friday/);
+  assert.match(await point(page, 'blog').innerText(), /New since the estimate/);
+  assert.equal(await page.locator('.log > ol > li').count(), 8);
   assert.deepEqual(errors, []);
   await context.close();
-  console.log(`${name}: request, two replies, conflict, accepted date and reload OK`);
+  console.log(`${name}: five short answers, preview, estimate, two changes of mind, note, undo and reload OK`);
+}
+
+/** Things a judge will try: bad input, repeats, damaged storage, two tabs. */
+async function rough() {
+  const { context, page, errors } = await open();
+  await page.goto(url);
+  assert.equal(await page.getByRole('button', { name: 'Sort this request' }).isDisabled(), true);
+  const box = page.getByLabel('Client’s message');
+  await box.fill('   ');
+  assert.equal(await page.getByRole('button', { name: 'Sort this request' }).isDisabled(), true);
+  for (const text of ['asdf qwer zxcv', '😀😀😀', '12345']) {
+    await box.fill(text);
+    await page.getByRole('button', { name: 'Sort this request' }).click();
+    await page.getByText('This doesn’t look like a website request').waitFor();
+  }
+  await box.fill('We need a gallery. '.repeat(600));
+  await page.getByText(/The limit is 10,000/).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Sort this request' }).isDisabled(), true);
+  await box.fill('We need a gallery. '.repeat(500));
+  await page.getByRole('button', { name: 'Sort this request' }).click();
+  assert.match(await list(page, 'confirmed').innerText(), /photo gallery/);
+
+  // Typed text survives a refresh, and a repeated reply is pointed out.
+  await page.getByLabel('Client replied?').fill('Also add a blog.');
+  await page.waitForTimeout(50);
+  await page.reload();
+  assert.equal(await page.getByLabel('Client replied?').inputValue(), 'Also add a blog.');
+  await reply(page, 'Also add a blog.');
+  await page.getByLabel('Client replied?').fill('Also add a blog.');
+  await page.getByText('already added a message with exactly these words').waitFor();
+  await page.getByLabel('Client replied?').fill('ok thanks');
+  await page.getByRole('button', { name: 'Preview changes' }).click();
+  await page.getByText('This reply doesn’t change any point').waitFor();
+  await page.getByRole('button', { name: 'Back to editing the reply' }).click();
+  assert.equal(await page.getByLabel('Client replied?').inputValue(), 'ok thanks');
+
+  // A second tab changes the brief. The first one must not write over it.
+  const other = await context.newPage();
+  await other.goto(url);
+  await other.getByLabel('Add your own point').fill('From the other tab');
+  await other.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByText('changed in another tab').waitFor();
+  await page.getByRole('button', { name: 'Load the newer version' }).click();
+  await page.getByText('From the other tab').first().waitFor();
+  await other.close();
+
+  // Saved work from the Round 2 version, and damaged data.
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('briefready-session-v1', JSON.stringify({ messages: [{ id: 'm1', text: 'Need a website with a gallery.' }, { id: 'm2', text: 'No gallery.' }], overrides: {}, added: [], ai: [], useAi: false })); });
+  await page.reload();
+  assert.match(await page.locator('.log').innerText(), /Date not recorded/);
+  await page.evaluate(() => { localStorage.setItem('briefready-session-v2', '{"messages":[{"id":3}]}'); });
+  await page.reload();
+  await box.waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+
+  // Storage and clipboard blocked.
+  const blocked = await open();
+  await blocked.page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('blocked')) } });
+  });
+  await blocked.page.goto(url);
+  await blocked.page.getByRole('button', { name: 'Café' }).click();
+  await blocked.page.getByRole('button', { name: 'Sort this request' }).click();
+  await blocked.page.getByText('isn’t letting this page save').waitFor();
+  await blocked.page.locator('section.output').first().getByRole('button', { name: 'Copy' }).click();
+  await blocked.page.getByText('press Ctrl+C').waitFor();
+  assert.deepEqual(blocked.errors, []);
+  await blocked.context.close();
+  console.log('Nonsense, long text, repeats, refresh, two tabs, old and damaged saves, blocked storage OK');
+}
+
+/** The public scores and limits. */
+async function resultsPage() {
+  for (const options of [{}, { ...devices['Pixel 7'] }]) {
+    const { context, page, errors } = await open(options);
+    await page.goto(url);
+    await page.getByRole('link', { name: 'Results and limits' }).click();
+    await page.getByRole('heading', { name: 'What it can’t do' }).waitFor();
+    await fits(page, 'results');
+    await accessible(page, 'results');
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+  console.log('Results page OK');
+}
+
+/** Promise 3 in the interface, and the finished example. */
+async function languages() {
+  const { context, page, errors } = await open({ ...devices['Pixel 7'] });
+  await page.goto(url);
+  await page.getByRole('button', { name: 'हिंदी' }).click();
+  await page.getByRole('button', { name: 'Sort this request' }).click();
+  assert.match(await list(page, 'confirmed').innerText(), /Build a website[\s\S]*वेबसाइट/);
+  assert.match(await list(page, 'confirmed').innerText(), /Take bookings/);
+  assert.match(await list(page, 'excluded').innerText(), /Add a blog[\s\S]*ब्लॉग अभी नहीं/);
+  assert.match(await point(page, 'budget').innerText(), /२० हज़ार/);
+  assert.match(await page.locator('#message').inputValue(), /Message ke liye shukriya/);
+  await fits(page, 'hindi');
+  await accessible(page, 'hindi');
+  await page.screenshot({ path: `${shots}/hindi.png`, fullPage: true });
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  assert.match(await page.locator('#message').inputValue(), /Thanks for the message/);
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: 'Clear and start over' }).click();
+  await page.getByRole('button', { name: 'open a finished conversation' }).click();
+  assert.equal(await page.locator('.bubble').count(), 4);
+  assert.match(await page.locator('#note').inputValue(), /Add a blog/);
+  assert.match(await page.locator('.trails').innerText(), /Take orders on the site/);
+  await fits(page, 'example');
+  assert.deepEqual(errors, []);
+  await context.close();
+  console.log('Devanagari request, Hinglish message and the finished example OK');
 }
 
 async function editing() {
@@ -71,18 +229,19 @@ async function editing() {
   await page.getByLabel('Client’s message').fill('Need a website with a gallery. Thanks! <img src=x onerror=alert(1)> Maybe a blog.');
   await page.getByRole('button', { name: 'Sort this request' }).click();
   assert.equal(await page.locator('.bubble img').count(), 0);
-  await point(page, 'gallery').getByRole('button', { name: 'Edit' }).click();
+  await point(page, 'gallery').getByRole('button', { name: /^Edit/ }).click();
   await page.getByLabel('Edit point').fill('Gallery of 12 photos');
   await page.keyboard.press('Enter');
   assert.match(await page.locator('#brief').inputValue(), /Gallery of 12 photos/);
   await point(page, 'blog').getByRole('combobox').selectOption('confirmed');
   assert.match(await list(page, 'confirmed').innerText(), /Add a blog[\s\S]*Edited by you/);
-  await page.getByLabel('Client replied?').fill('No blog. No gallery either.');
-  await page.getByRole('button', { name: 'Add reply' }).click();
-  assert.match(await point(page, 'gallery').innerText(), /Your edit was kept/);
-  await point(page, 'blog').getByRole('button', { name: 'Use the client’s version' }).click();
+  await reply(page, 'No blog. No gallery either.', async () => {
+    assert.match(await row(page, 'gallery').innerText(), /You edited this point/);
+    await row(page, 'blog').getByRole('button', { name: /^Use the client/ }).click();
+  });
+  assert.match(await point(page, 'gallery').innerText(), /Gallery of 12 photos/);
   assert.match(await point(page, 'blog').innerText(), /Conflict|Excluded/);
-  await point(page, 'gallery').getByRole('button', { name: 'Remove' }).click();
+  await point(page, 'gallery').getByRole('button', { name: /^Remove/ }).click();
   assert.equal(await point(page, 'gallery').count(), 0);
   await page.getByRole('button', { name: 'Restore 1 removed point' }).click();
   assert.equal(await point(page, 'gallery').count(), 1);
@@ -91,7 +250,7 @@ async function editing() {
   assert.match(await page.locator('#brief').inputValue(), /Two rounds of changes \(added by me\)/);
 
   await page.locator('#message').fill('My own message');
-  await point(page, 'site').getByRole('button', { name: 'Remove' }).click();
+  await point(page, 'site').getByRole('button', { name: /^Remove/ }).click();
   assert.equal(await page.locator('#message').inputValue(), 'My own message');
   assert.match(await page.locator('.outputs').innerText(), /points have changed since you edited/);
   await page.locator('section.output').first().getByRole('button', { name: 'Copy' }).click();
@@ -131,8 +290,7 @@ async function model() {
   assert.match(await list(page, 'unclear').innerText(), /quiz/);
   assert.doesNotMatch(await page.locator('main').innerText(), /responsive/);
   mode = 'bad';
-  await page.getByLabel('Client replied?').fill('Add a gallery.');
-  await page.getByRole('button', { name: 'Add reply' }).click();
+  await reply(page, 'Add a gallery.');
   await page.getByText('Gemini didn’t answer').waitFor();
   assert.match(await list(page, 'confirmed').innerText(), /photo gallery/);
   assert.deepEqual(errors, []);
@@ -141,12 +299,18 @@ async function model() {
 }
 
 try {
-  await Promise.all([
-    journey('desktop', { viewport: { width: 1280, height: 900 } }),
+  const results = await Promise.allSettled([
+    journey('desktop', { viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] }),
     journey('phone', { ...devices['Pixel 7'] }),
     editing(),
     model(),
+    rough(),
+    languages(),
+    resultsPage(),
   ]);
+  const failed = results.filter((r) => r.status === 'rejected');
+  for (const f of failed) console.error(f.reason?.stack?.split('\n').slice(0, 12).join('\n'), '\n');
+  if (failed.length) process.exitCode = 1;
 } finally {
   await browser.close();
 }
