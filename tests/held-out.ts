@@ -2,6 +2,7 @@ import type { Labelled } from './requests';
 
 /** 15 more requests, written after the rules were tuned on the first 25 and scored before any further change.
  * First run: 36 of 39 checklist entries supported, 36 of 36 requested items found, 11 of 13 traps kept out, 55 of 55 quotes exact.
+ * Round 3 added registration forms, so request 8 now lists one.
  * The causes were then fixed, so later runs of this set are regression checks and not a fair score.
  */
 export const HELD_OUT: Labelled[] = [
@@ -12,7 +13,7 @@ export const HELD_OUT: Labelled[] = [
   { text: 'Do you also do logos? Right now I only need a landing page.', scope: ['site'], notScope: ['logo'] },
   { text: 'Need website for catering business: menu, gallery, WhatsApp button. Leave out online payment.', scope: ['site', 'menu', 'gallery', 'whatsapp'], notScope: ['checkout'] },
   { text: 'My cousin says I should have a chatbot but I doubt it. Just make a clean site with an FAQ.', scope: ['site', 'faq'], notScope: ['chatbot'] },
-  { text: 'Event website for our college fest on 20 Feb. Registration form, video on top, Instagram feed.', scope: ['site', 'video', 'social'], notScope: [] },
+  { text: 'Event website for our college fest on 20 Feb. Registration form, video on top, Instagram feed.', scope: ['site', 'registration', 'video', 'social'], notScope: [] },
   { text: 'We sell pickles. Want an online shop, UPI payment, and SEO. Hindi and English both.', scope: ['shop', 'checkout', 'seo', 'languages'], notScope: [] },
   { text: 'Please do not include testimonials or a blog. Contact form and map are enough.', scope: ['contact-form', 'map'], notScope: ['testimonials', 'blog'] },
   { text: 'Ek website banao dukaan ke liye. Map aur WhatsApp button daalo. Login nahi chahiye.', scope: ['site', 'map', 'whatsapp'], notScope: ['login'] },

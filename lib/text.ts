@@ -1,11 +1,13 @@
 import type { Firmness, Message, Sentence } from './types';
+import { read } from './words';
 
 const ABBREVIATION = /\b(rs|inr|no|approx|e\.g|i\.e|etc|mr|mrs|ms|dr|st|vs)\.$/i;
 
-/** Splits messages into sentences and keeps the exact position of each one. */
+/** Splits messages into sentences and keeps the exact position of each one. Numbered answers are split too. */
 export function splitSentences(messages: Message[]): Sentence[] {
   const out: Sentence[] = [];
   for (const message of messages) {
+    const cuts = new Set(message.cuts ?? []);
     let n = 0;
     let from = 0;
     const push = (to: number) => {
@@ -25,12 +27,14 @@ export function splitSentences(messages: Message[]): Sentence[] {
       from = to;
     };
     for (let i = 0; i < message.text.length; i += 1) {
+      if (cuts.has(i) && i > from) push(i);
       const ch = message.text[i];
       if (ch === '\n') push(i + 1);
       else if ('.!?।'.includes(ch)) {
         const next = message.text[i + 1];
-        const ends = next === undefined || /\s/.test(next);
-        if (ends && !(ch === '.' && ABBREVIATION.test(message.text.slice(from, i + 1)))) push(i + 1);
+        const ends = next === undefined || /\s/.test(next) || ch === '।';
+        const label = ch === '.' && /(?:^|\n)\s*\d{1,2}\.$/.test(message.text.slice(0, i + 1));
+        if (ends && !label && !(ch === '.' && ABBREVIATION.test(message.text.slice(from, i + 1)))) push(i + 1);
       }
     }
     push(message.text.length);
@@ -40,52 +44,72 @@ export function splitSentences(messages: Message[]): Sentence[] {
 
 /** Phrases that contain a cue word but don't mean what the cue usually means. Blanked before checking. */
 const NOT_CUES =
-  /\b(?:no later than|not later than|sooner or later|don'?t forget(?: to)?|do not forget(?: to)?|can'?t live without|not only|no doubt|no problem|no rush|no worries|why not|later(?= this| in the (?:week|month)))\b/gi;
+  /\b(?:no later than|not later than|sooner or later|don'?t forget(?: to)?|do not forget(?: to)?|can'?t live without|not only|no doubt|no problem|no rush|no worries|why not|later(?= this| in the (?:week|month))|bhool(?:na)? mat(?: jana| jaana)?|mat bhool(?:na|o)?|kyun nahi|nahi toh?|(?:aur )?kuch nahi|(?:koi )?jaldi nahi(?: hai)?|koi (?:baat|problem|dikkat|issue) nahi)\b/gi;
 
 const HEDGE =
-  /\b(?:maybe|may be|perhaps|possibly|probably|might|not sure|unsure|don'?t know|do not know|undecided|someday|eventually|at some point|later|later on|in (?:the )?future|phase (?:2|two)|optional(?:ly)?|nice to have|would be (?:nice|good|great|cool)|thinking (?:of|about)|considering|ideally|if possible|shayad|baad (?:mein|me|main)|sochenge|dekhenge|dekhte hain)\b/i;
+  /\b(?:maybe|may be|perhaps|possibly|probably|might|not sure|unsure|don'?t know|do not know|undecided|haven'?t decided|someday|eventually|at some point|later|later on|in (?:the )?future|phase (?:2|two)|optional(?:ly)?|nice to have|would be (?:nice|good|great|cool)|thinking (?:of|about)|considering|ideally|if possible|shayad|baad (?:mein|me|main)|soch(?:enge| rahe| raha| rahi)|dekhenge|dekhte hain?|dekh lenge|ho sake|pata nahi|pakka nahi|sure nahi|confirm nahi|decide nahi|tay nahi|aage chal ?kar)\b/i;
 /** Weak hedges lose to a clear "no": "skip it, we can do it later" is still a no for this version. */
-const WEAK_HEDGE = /\b(?:later|later on|baad (?:mein|me|main)|in (?:the )?future)\b/gi;
+const WEAK_HEDGE = /\b(?:later|later on|baad (?:mein|me|main)|in (?:the )?future|dekhenge|dekhte hain?|aage chal ?kar)\b/gi;
+/** These contain a "no" word but mean "undecided". */
+const UNSURE = /\b(?:not sure|don'?t know|do not know|haven'?t decided|(?:pata|pakka|sure|confirm|decide|tay) nahi)\b/gi;
 const CONDITION = /\b(?:if|unless|depending on|depends on|provided that|in case|agar)\b/i;
-const NEGATION =
-  /\b(?:don'?t|do not|does not|doesn'?t|no|not|never|none|skip|without|avoid|drop|remove|leave out|exclude|except|won'?t|cancel|nahi|nahin|nai|mat|na chahiye)\b/i;
+/** Hindi "mat" (don't) needs a verb after it or nothing. Otherwise it is an English mat. */
+const MAT = "mat(?=\\s+(?:daalo|daal|rakho|rakh|dena|dijiye|karo|karna|kar|lagao|laga|banao|bana|dikhao|likhna|add karo|add karna|bhejna)\\b)|(?<!\\b(?:yoga|gym|floor|door|a|the|our|this) )mat(?=\\W*$)";
+const NEGATION = new RegExp(
+  `\\b(?:don'?t|do not|does not|doesn'?t|no|not|never|none|skip|without|avoid|drop|remove|leave out|exclude|except|won'?t|cancel|nahi|${MAT}|na chahiye|rehne (?:do|doo|dena|dijiye)|hatao|hata (?:do|doo|dena)|nikaal (?:do|doo|dena)|bina)\\b`,
+  'i',
+);
+/** A Hindi "no" comes after the thing it refuses, so it doesn't run on to the next item. */
+const HINDI_NO = new RegExp(`\\b(?:nahi|${MAT}|rehne|hatao|hata|nikaal)\\b`, 'i');
 const EXISTING =
-  /\b(?:already (?:have|has|got|had|using)|(?:had|have had) (?:a|an|the|our|one|some)|(?:cousin|friend|brother|sister|son|daughter|wife|husband|partner|colleague|someone|everyone|people) (?:says?|said|suggest(?:s|ed)|told|thinks?)|used to have|(?:old|current|existing|previous) (?:site|website|one|page) (?:has|had)|(?:their|competitor'?s?|other) (?:site|website|page)|(?:competitors?|others?) (?:have|has))\b/i;
+  /\b(?:already (?:have|has|got|had|using)|(?:had|have had) (?:a|an|the|our|one|some)|(?:cousin|friend|brother|sister|son|daughter|wife|husband|partner|colleague|someone|everyone|people) (?:says?|said|suggest(?:s|ed)|told|thinks?)|used to have|(?:old|current|existing|previous) (?:site|website|one|page) (?:has|had)|(?:their|competitor'?s?|other) (?:site|website|page)|(?:competitors?|others?) (?:have|has)|pehle se (?:hai|bana)|purani (?:site|website))\b/i;
 const QUESTION_START =
   /^(?:and |so |also |but |then )?(?:can|could|would|will|is|are|do|does|did|should|shall|how|what|when|which|who|where|kya|kab|kitna)\b(?! (?:have|has|be|include|contain|show|look)\b)/i;
-const REQUEST =
-  /\b(?:need|needs|want|wants|add|include|build|make|create|put|show|must|should|please|require|would like|looking for|i'?d (?:like|love)|just|only|chahiye|banao|bana do|banwana|daalo|dalna|lagana)\b/i;
+export const REQUEST =
+  /\b(?:need|needs|needed|want|wants|add|include|build|make|create|put|show|must|should|please|require|required|would like|looking for|i'?d (?:like|love)|just|only|able to|has to|have to|chahiye|banao|bana (?:do|doo|dena|dijiye)|daalo|daal (?:do|doo|dena)|lagao|laga (?:do|doo|dena)|rakho|rakh (?:do|doo|dena)|dikhao|kar (?:do|doo|dena)|karna hai|karo|hona|zaroori|zaroor|sirf|bas)\b/i;
 
 /** A clause that is only a cue ("maybe later", "not needed") describes the clause before it. */
 const NEGATIVE_TAIL =
-  /^\W*(?:(?:is|are|and|but|it'?s|we)\s+)*(?:not (?:needed|required|necessary|now|right now|for now|this time)|no need|don'?t need(?: (?:it|that|them))?|do not need(?: (?:it|that|them))?|nahi chahiye|abhi nahi|nahi)(?: (?:for now|right now|now|yet|please))?\W*$/i;
+  /^\W*(?:(?:is|are|and|but|it'?s|we)\s+)*(?:not (?:needed|required|necessary|now|right now|for now|this time)|no need|don'?t need(?: (?:it|that|them))?|do not need(?: (?:it|that|them))?|nahi chahiye|(?:woh |wo |vo )?abhi nahi(?: chahiye)?|nahi|rehne (?:do|doo|dena)|zaroorat nahi(?: hai)?)(?: (?:for now|right now|now|yet|please|abhi))?\W*$/i;
 const HEDGE_TAIL =
-  /^\W*(?:(?:is|are|and|but|so|we'?re|i'?m|that'?s)\s+)*(?:maybe|perhaps|possibly|probably|later|later on|maybe later|not sure(?: yet)?|optional|if possible|nice to have|would be nice|(?:i |we )?doubt (?:it|that)|shayad|baad (?:mein|me|main)|shayad baad (?:mein|me|main))\W*$/i;
+  /^\W*(?:(?:is|are|and|but|so|we'?re|i'?m|that'?s|woh|wo|vo)\s+)*(?:maybe|perhaps|possibly|probably|later|later on|maybe later|not sure(?: yet)?|optional|if possible|nice to have|would be nice|(?:i |we )?doubt (?:it|that)|shayad|(?:shayad )?baad (?:mein|me|main)(?: dekhenge| dekhte hain?| sochenge)?|dekhenge|sochenge|pata nahi|ho sake to?h?)\W*$/i;
 
-const BOUNDARY =
-  /[,;:()]|\s[-–—]\s|\s(?=(?:but|however|though|and then|plus)\s)|\s(?=(?:and|or)\s+(?:maybe|perhaps|possibly|probably|no|not|don'?t|do not|skip|we|i|please|can|could|a|an|the|our|then|later|shayad)\b)|\s(?=(?:with no|without|maybe|perhaps|possibly|no|not|don'?t|do not|skip|except|because|since|so that|so (?:we|i|people|customers|visitors|users)|if)\s)/gi;
+const BOUNDARY = new RegExp(
+  [
+    '[,;:()]',
+    '\\s[-–—]\\s',
+    '\\s(?=(?:but|however|though|and then|plus|lekin|magar|warna|kyunki)\\s)',
+    "\\s(?=(?:and|or)\\s+(?:maybe|perhaps|possibly|probably|no|not|don'?t|do not|skip|we|i|please|can|could|a|an|the|our|then|later|shayad)\\b)",
+    "\\s(?=(?:with no|without|maybe|perhaps|possibly|no|not|don'?t|do not|skip|except|because|since|so that|so (?:we|i|people|customers|visitors|users)|if|agar|bina|jisme|jismein)\\s)",
+    '(?<=\\bke bina)\\s',
+    // Hindi puts the verb last, so a new item can start right after it with no comma.
+    '(?<=\\b(?:chahiye|karo|daalo|lagao|banao|rakho|hatao|nahi|(?:kar|bana|daal|laga|rakh|hata|rehne) (?:do|doo|dena)))\\s+(?!(?:chahiye|hai|hain|hoga|hogi|ho|tha|thi|the|karo|karna|karni|kar|do|doo|dena|de|ki|ka|ke|ko|jo|jaldi|abhi|tak|bhi|to|toh|na|nahi|mein|me|please|yaar|sir|ji|bhai|rakho|daalo|lagao|banao|zaroori|zaroorat|pata|for|by|with|on|in)\\b)(?=\\S)',
+  ].join('|'),
+  'gi',
+);
+/** Something earlier in the sentence already asks for the list, so a "nahi" at the end refuses only its own item. */
+const LIST_LEAD = /\b(?:need|want|with|include|including|add|have|has|jisme|jismein|chahiye|banao|build|make|create|pages?)\b/i;
 
 export type Clause = { start: number; end: number; text: string; firmness: Firmness; reason: string };
 
 type Verdict = { firmness: Firmness; reason: string };
 
 const REQUESTED: Verdict = { firmness: 'requested', reason: 'Clear request' };
+const UNSURE_NO: Verdict = { firmness: 'conditional', reason: 'Not clear whether the “no” beside it covers this too' };
 
-function blank(text: string): string {
-  return text.replace(NOT_CUES, (m) => ' '.repeat(m.length));
-}
+const spaces = (m: string) => ' '.repeat(m.length);
+const blank = (text: string) => text.replace(NOT_CUES, spaces);
 
-function cueOf(raw: string): Verdict | null {
+/** `words` gives back what the client typed for a piece of the clause. */
+function cueOf(raw: string, words: (start: number, end: number) => string): Verdict | null {
   const text = blank(raw);
-  const negation = text.match(NEGATION);
-  // "not sure" and "don't know" contain a "not" but are hedges.
-  const withoutHedges = text.replace(/\b(?:not sure|don'?t know|do not know)\b/gi, ' ');
-  const negated = negation && NEGATION.test(withoutHedges) ? withoutHedges.match(NEGATION) : null;
-  const strongHedge = (negated ? text.replace(WEAK_HEDGE, ' ') : text).match(HEDGE);
+  const said = (m: RegExpMatchArray) => words(m.index!, m.index! + m[0].length);
+  const negated = text.replace(UNSURE, spaces).match(NEGATION);
+  const strongHedge = (negated ? text.replace(WEAK_HEDGE, spaces) : text).match(HEDGE);
   const condition = text.match(CONDITION);
-  if (strongHedge) return { firmness: 'conditional', reason: `Hedged with “${strongHedge[0]}”` };
-  if (condition) return { firmness: 'conditional', reason: `Depends on something: “${condition[0]}”` };
-  if (negated) return { firmness: 'excluded', reason: `Client said “${negated[0]}”` };
+  if (strongHedge) return { firmness: 'conditional', reason: `Hedged with “${said(strongHedge)}”` };
+  if (condition) return { firmness: 'conditional', reason: `Depends on something: “${said(condition)}”` };
+  if (negated) return { firmness: 'excluded', reason: `Client said “${said(negated)}”` };
   if (/^\s*so (?:that|we|i|people|customers|visitors|users)\b/i.test(text)) return { firmness: 'conditional', reason: 'Explains a reason, so check it is part of the job' };
   const existing = text.match(EXISTING);
   if (existing) return { firmness: 'conditional', reason: 'Describes something else, not a request for this job' };
@@ -97,7 +121,8 @@ function cueOf(raw: string): Verdict | null {
  * Every rule here can only make a clause weaker than "requested".
  */
 export function readClauses(raw: string, inherited: Verdict | null = null): Clause[] {
-  const sentence = raw.replace(/[\u2019\u2018]/g, "'");
+  const reading = read(raw);
+  const sentence = reading.text;
   const cuts: { at: number; next: number; mark: string }[] = [];
   for (const m of sentence.matchAll(BOUNDARY)) {
     cuts.push({ at: m.index, next: m.index + m[0].length, mark: m[0] });
@@ -113,22 +138,32 @@ export function readClauses(raw: string, inherited: Verdict | null = null): Clau
   }
 
   let carry: Verdict | null = inherited;
+  let afterHindiNo = false;
+  const own: boolean[] = [];
   const clauses: Clause[] = parts.map((part, i) => {
-    const cue = cueOf(part.text);
+    const cue = cueOf(part.text, (a, b) => {
+      const [s, e] = reading.source(part.start + a, part.start + b);
+      return raw.slice(s, e);
+    });
+    own.push(!!cue);
     let verdict: Verdict;
     if (cue) {
       verdict = cue;
-      carry = cue;
+      afterHindiNo = cue.firmness === 'excluded' && HINDI_NO.test(blank(part.text));
+      carry = afterHindiNo ? null : cue;
+    } else if (afterHindiNo && !REQUEST.test(part.text) && !/^\s*(?:but|lekin|magar)\b/i.test(part.text)) {
+      verdict = UNSURE_NO;
     } else if (carry && i > 0 && /^\s*(?:and|or)\s+(?:a|an|the|our)\b/i.test(part.text) && carry.firmness === 'excluded') {
       // "No login and a contact form": hard to say whether the "no" covers both.
-      verdict = { firmness: 'conditional', reason: 'Not clear whether the “no” before it covers this too' };
-    } else if (i === 1 && /^\s*(?:if|unless|in case|agar)\b/i.test(parts[0].text) && !/^\s*(?:but|however)\b/i.test(part.text)) {
+      verdict = UNSURE_NO;
+    } else if (i === 1 && /^\s*(?:if|unless|in case|agar)\b/i.test(parts[0].text) && !/^\s*(?:but|however|lekin)\b/i.test(part.text)) {
       // "If budget allows, add a gallery": the condition covers what follows it.
       verdict = carry ?? REQUESTED;
-    } else if (carry && !REQUEST.test(part.text) && !/^\s*(?:but|however|though|because|since)\b/i.test(part.text)) {
+    } else if (carry && !REQUEST.test(part.text) && !/^\s*(?:but|however|though|because|since|lekin|magar|kyunki)\b/i.test(part.text)) {
       verdict = carry;
     } else {
       carry = null;
+      afterHindiNo = false;
       verdict = REQUESTED;
     }
     return { start: part.start, end: part.end, text: part.text, ...verdict };
@@ -144,11 +179,18 @@ export function readClauses(raw: string, inherited: Verdict | null = null): Clau
     } else if (NEGATIVE_TAIL.test(clauses[i].text)) {
       previous.firmness = 'excluded';
       previous.reason = clauses[i].reason;
+    } else if (
+      // "Gallery, blog nahi chahiye": the "nahi" may cover the whole list.
+      parts[i].mark === ',' && !own[i - 1] && !REQUEST.test(previous.text) &&
+      (clauses[i].reason === UNSURE_NO.reason || (clauses[i].firmness === 'excluded' && HINDI_NO.test(blank(clauses[i].text)))) &&
+      !parts.slice(0, i).some((p) => LIST_LEAD.test(p.text))
+    ) {
+      Object.assign(previous, UNSURE_NO);
     }
   }
 
   // A question covers the sentence from the clause where the question starts.
-  const asks = sentence.trimEnd().endsWith('?');
+  const asks = /\?\s*$/.test(sentence) || /\b(?:kya|na)\W*$/i.test(sentence) && /\b(?:sakte|sakta|sakti|hoga|hogi|payega|payegi|milega)\b/i.test(sentence);
   const first = clauses.findIndex((c) => QUESTION_START.test(c.text.trim()));
   if (asks || first === 0) {
     for (let i = Math.max(first, 0); i < clauses.length; i += 1) {
@@ -158,7 +200,10 @@ export function readClauses(raw: string, inherited: Verdict | null = null): Clau
       }
     }
   }
-  return clauses;
+  return clauses.map((c) => {
+    const [start, end] = reading.source(c.start, c.end);
+    return { ...c, start, end };
+  });
 }
 
 /** Reads every sentence. A heading such as "Not needed:" covers the lines listed under it. */
@@ -170,12 +215,17 @@ export function readMessage(sentences: Sentence[]): Map<string, Clause[]> {
     if (heading && (!isItem || heading.messageId !== s.messageId)) heading = null;
     out.set(s.id, readClauses(s.text, isItem && heading ? heading.verdict : null));
     if (/:$/.test(s.text)) {
-      const verdict = cueOf(s.text);
+      const verdict = cueOf(read(s.text).text, () => s.text.replace(/:$/, ''));
       if (verdict) heading = { verdict, messageId: s.messageId };
     }
   }
   return out;
 }
+
+export const isHedged = (raw: string) => {
+  const text = blank(read(raw).text);
+  return HEDGE.test(text.replace(WEAK_HEDGE, spaces)) || CONDITION.test(text);
+};
 
 /** Hides emails and phone numbers without moving any other character, so quotes still line up. */
 export function maskContacts(text: string): string {

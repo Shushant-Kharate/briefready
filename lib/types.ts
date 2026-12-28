@@ -1,4 +1,36 @@
-export type Message = { id: string; text: string };
+/** What a plain "yes" or "no" to a question means. "Can I leave ordering for later?" + "yes" = out. */
+export type Outcome = 'in' | 'out' | 'fixed' | 'flexible' | 'earlier' | 'later' | 'has' | 'none';
+
+/** A question as it was sent to the client. */
+export type Asked = {
+  key: string;
+  text: string;
+  category: Category;
+  /** The work or value the question is about, such as "Take orders on the site" or "Friday". */
+  statement: string;
+  value?: string;
+  yes?: Outcome;
+  no?: Outcome;
+  /** The two sides of a conflict the question asks about. */
+  sides?: [Side, Side];
+};
+
+export type Side = { firmness: Firmness; statement: string; value?: string };
+
+/** The part of a reply that answers one question. Positions are inside the message. */
+export type Answer = Asked & { start: number; end: number };
+
+export type Message = {
+  id: string;
+  text: string;
+  /** When the message was added to the app, not when the client sent it. */
+  at?: string;
+  answers?: Answer[];
+  /** Extra sentence starts, so "1 yes, 2 no" is read as two answers. */
+  cuts?: number[];
+  /** Topics the user rejected from this message. */
+  skip?: string[];
+};
 
 export type Sentence = {
   id: string;
@@ -25,6 +57,8 @@ export type Claim = {
   at?: number;
   /** Comparable value, such as "friday", used to spot conflicts. */
   value?: string;
+  /** The words are a "no" but the point is a fact, such as "I don't have a domain". */
+  open?: string;
   source: 'rules' | 'ai';
 };
 
@@ -38,6 +72,8 @@ export type Evidence = {
   reason: string;
   statement: string;
   value?: string;
+  /** The question these words answered. A direct answer settles what came before it. */
+  answers?: string;
   source: 'rules' | 'ai';
 };
 
@@ -54,6 +90,7 @@ export type Tag =
   | 'Client to provide'
   | 'Conflict'
   | 'Agreed'
+  | 'Answered'
   | 'Not mentioned'
   | 'Added by you';
 
@@ -68,6 +105,10 @@ export type Point = {
   /** Two pieces of evidence that disagree. The user has to choose. */
   conflict?: [Evidence, Evidence];
   question?: string;
+  /** The same question in Hinglish. */
+  questionHi?: string;
+  yes?: Outcome;
+  no?: Outcome;
   effect?: string;
   priority: number;
   edited?: boolean;
@@ -89,3 +130,8 @@ export type Override = {
 };
 
 export type AddedPoint = { key: string; statement: string; status: Status };
+
+/** Words in the client's message that no rule could place. */
+export type Unread = { id: string; messageId: string; start: number; end: number; text: string };
+
+export type Lang = 'en' | 'hi';

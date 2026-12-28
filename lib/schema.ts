@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-export const MAX_CHARS = 4000;
-export const MAX_MESSAGES = 10;
+export const MAX_CHARS = 10000;
+export const MAX_MESSAGES = 20;
 
 export const RequestBody = z.object({
   messages: z
-    .array(z.object({ id: z.string().regex(/^m\d{1,2}$/), text: z.string().min(1).max(MAX_CHARS) }))
+    .array(z.object({ id: z.string().regex(/^m\d{1,2}$/), text: z.string().min(1).max(MAX_CHARS), cuts: z.array(z.number().int().nonnegative()).max(60).optional() }))
     .min(1)
     .max(MAX_MESSAGES),
 });
