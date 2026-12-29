@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { analyze } from '../lib/analyze';
+import { analyze, spoken } from '../lib/analyze';
+import { matchAnswers } from '../lib/answers';
 import { questions } from '../lib/brief';
 
 /** Mistakes an independent reviewer found by writing their own messages. */
@@ -64,7 +65,7 @@ describe('found by the second review', () => {
   it('"instead of a contact form" does not ask for one', () => {
     const text = 'Website chahiye. Instead of a contact form just put my phone number.';
     expect(at('contact-form', text)?.status).not.toBe('confirmed');
-    expect(list('confirmed', text).join()).toMatch(/phone number/i);
+    expect(list('confirmed', text)).toContain('Show contact details');
   });
   it.each([
     ['Need a site. The old one is there but nobody can log in to it lol.', 'login'],
@@ -75,5 +76,44 @@ describe('found by the second review', () => {
     const { points } = analyze([{ id: 'm1', text: 'Need a website live by 10 February.' }, { id: 'm2', text, answers: [{ key: 'content', text: 'Who will send the text and photos?', category: 'decision', statement: 'Text and photos', start: 0, end: text.length }] }]);
     expect(points.find((p) => p.key === 'deadline')?.statement).toContain('10 February');
     expect(points.find((p) => p.key === 'deadline')?.tag).not.toBe('Conflict');
+  });
+});
+
+describe('found by the third review', () => {
+  const site = 'We need a website with a gallery, a booking form and a contact form.';
+  it.each([
+    ['Take out the booking.', 'booking'],
+    ['Let’s hold off on the gallery.', 'gallery'],
+    ['Contact form is no longer needed.', 'contact-form'],
+    ['Contact form isn’t necessary anymore.', 'contact-form'],
+    ['My partner says the gallery is not worth it, take it out.', 'gallery'],
+    ['Gallery ki zarurat nahi lag rahi.', 'gallery'],
+  ])('%s', (reply, key) => expect(at(key, site, reply)?.conflict?.[1].firmness).toBe('excluded'));
+
+  it.each([
+    ['Need a website. I can maybe spend 25000, need to check with my husband.', /husband|check/i],
+    ['Website chahiye. Bhai sun, ab thoda bada karna hai.', /sun|bada/i],
+    ['Need a website with a gallery. I’d rather not have a chatbot.', /rather/i],
+  ])('no odd words as work: %s', (text, never) => expect(list('confirmed', text).filter((s) => never.test(s))).toEqual([]));
+  it('reads "I can maybe spend 25000"', () => expect(at('budget', 'Need a website. I can maybe spend 25000.')?.statement).toMatch(/25000/));
+
+  it.each([
+    ['E-rickshaw ka showroom hai, models aur EMI calculator wali site chahiye.', /EMI calculator/],
+    ['हमारे स्कूल की वेबसाइट में नोटिस बोर्ड और फोटो गैलरी चाहिए।', /नोटिस बोर्ड/],
+    ['Need a travel agency website. Tour packages, enquiry form, customer reviews.', /Tour packages/],
+    ['Need a landing page. The page must have a countdown timer, ticket purchase and sponsor logos.', /sponsor logos/],
+  ])('keeps what stands beside the word website or in a list: %s', (text, wanted) => expect(list('confirmed', text).join()).toMatch(wanted));
+
+  it('puts every other part of a sentence in view', () => {
+    const said = read('Need a website with a gallery. Tour packages with itinerary PDF download, enquiry form that emails me, customer reviews.');
+    expect([...said.unread.map((u) => u.text), ...said.points.map((p) => p.statement)].join()).toMatch(/PDF/);
+  });
+  it('shows the client’s detail beside a known feature', () => {
+    const point = at('products', 'Need a website. Show the course list with fees and timings for every branch.');
+    expect(spoken(point!)).toMatch(/branch|course list/);
+  });
+  it('matches a fifth answer that starts with a unit', () => {
+    const list5 = ['a', 'b', 'c', 'd', 'e'].map((key) => ({ key, text: key, category: 'decision' as const, statement: key }));
+    expect(matchAnswers('1 yes 2 one page 3 automatic 4 yes 5 photos from me', list5).answers).toHaveLength(5);
   });
 });

@@ -251,3 +251,5 @@ p .quiet { padding-inline: 0; min-height: 0; font-size: inherit; text-decoration
 .clashes .count { background: var(--clash); color: var(--clash-ink); }
 .earlier { display: grid; gap: 0.9rem; }
 .log { scroll-margin-top: 6rem; }
+.quiet-ones li { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.quiet-ones button { min-height: 2.75rem; }

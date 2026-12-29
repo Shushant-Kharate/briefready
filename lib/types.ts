@@ -136,6 +136,7 @@ export type Override = {
 export type AddedPoint = { key: string; statement: string; status: Status };
 
 /** Words in the client's message that no rule could place. */
-export type Unread = { id: string; messageId: string; start: number; end: number; text: string };
+/** `likely` is false for background such as "we started in 2019": kept in view, but folded away. */
+export type Unread = { id: string; messageId: string; start: number; end: number; text: string; likely: boolean };
 
 export type Lang = 'en' | 'hi';

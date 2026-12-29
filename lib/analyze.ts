@@ -25,7 +25,7 @@ const MONEY_RE = new RegExp(
   `(?:₹|\\brs\\.?|\\binr|\\$|\\busd)\\s?\\d[\\d,.]*\\d*\\s?(?:k|lakhs?|hazaar|thousand)?(?:\\s?(?:-|–|to|se)\\s?(?:₹|rs\\.?)?\\s?\\d[\\d,.]*\\s?(?:k|lakhs?|hazaar|thousand)?)?(?![\\d\\w])|(?<![\\d\\w])\\d[\\d,.]*\\s?(?:${UNIT})?\\s?(?:-|–|to|se)\\s?\\d[\\d,.]*\\s?(?:${UNIT})\\b|(?<![\\d\\w])\\d{1,2} \\d{1,2}\\s?(?:k|hazaar|thousand)\\b|\\b\\d[\\d,.]*\\s?(?:${UNIT})\\b|\\b(?:${Object.keys(WORD_COUNT).join('|')}) (?:hazaar|lakh)\\b`,
   'i',
 );
-const PLAIN_BUDGET = /(?<![\d,.])(\d{4,6}|\d{1,2},\d{3})(?= (?:tak|max|ke andar|mein ho|me ho|se upar nahi|se zyada nahi|denge|de denge|de sak\w+)\b)|\bbudget (?:hai )?(\d{1,3})(?= (?:ke aas ?paas|tak|ke andar)\b)|\bbudget\b[^.\d?]{0,24}?(\d[\d,]{3,})\b(?!\s?(?:%|pages?))/i;
+const PLAIN_BUDGET = /(?<=\b(?:spend|pay|afford) (?:(?:around|about|up ?to|maybe|max|only|you) )?)(\d{4,6}|\d{1,2},\d{3})\b|(?<![\d,.])(\d{4,6}|\d{1,2},\d{3})(?= (?:tak|max|ke andar|mein ho|me ho|se upar nahi|se zyada nahi|denge|de denge|de sak\w+)\b)|\bbudget (?:hai )?(\d{1,3})(?= (?:ke aas ?paas|tak|ke andar)\b)|\bbudget\b[^.\d?]{0,24}?(\d[\d,]{3,})\b(?!\s?(?:%|pages?))/i;
 
 const norm = (s: string) => s.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ').trim();
 
@@ -131,7 +131,7 @@ export function proposeByRules(sentences: Sentence[]): Claim[] {
     const plain = money ? null : text.match(PLAIN_BUDGET);
     if (money) add('budget', 'budget', words(money), money, moneyValue(money[0]));
     else if (plain) {
-      const amount = plain[1] ?? plain[2] ?? plain[3];
+      const amount = plain[1] ?? plain[2] ?? plain[3] ?? plain[4];
       const at = plain.index! + plain[0].lastIndexOf(amount);
       const m = Object.assign([amount] as unknown as RegExpMatchArray, { index: at });
       add('budget', 'budget', words(m), m, moneyValue(amount));
@@ -232,10 +232,17 @@ function norm2(s: string): string {
 const quoteId = (e: Evidence) => `${e.quote.messageId}:${e.quote.start}-${e.quote.end}`;
 export { quoteId };
 
+/** Words that add no detail to a request. */
+const PLAIN = /^(?:the|and|our|your|with|for|need|needs|want|wants|would|like|please|add|also|have|has|show|include|site|website|page|chahiye|daalo|dikhao|banao|lagao|bhi|aur|hai|hain|hona|liye|mein|jisme|bas|sirf|dena|karo|kar|zaroor|zaroori|abhi|yaar|bhai|sir|toh|wali|wala|must|should|could|can|will|actually|now|from|that|this|zz)$/i;
+
 /** Confirmed work needs only the words that name it. Anything else needs the wording around it. */
 export function shownQuote(p: Point): string | undefined {
   const last = p.evidence[p.evidence.length - 1];
-  return last && (p.status === 'confirmed' && p.category !== 'date' && p.category !== 'dependency' ? last.quote.text : last.clause);
+  if (!last) return undefined;
+  if (p.status !== 'confirmed' || p.category === 'date' || p.category === 'dependency') return last.clause;
+  // When the client said more about it than its name, show all of it. Otherwise the detail would be lost.
+  const rest = read(last.clause.replace(last.quote.text, ' ')).text.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && !PLAIN.test(w));
+  return p.key !== 'site' && rest.length >= 2 && !last.answers ? last.clause : last.quote.text;
 }
 
 /** The same words, with the question added when a bare "yes" would mean nothing on its own. */
@@ -394,32 +401,46 @@ export type Analysis = {
 
 /** Greetings and introductions carry no work, so they don't need sorting. */
 const SMALL_TALK =
-  /^\W*(?:(?:hi+|hello|hey+|hii+|dear|namaste|namaskar|good (?:morning|evening|afternoon)|sir|madam|bro|bhai|yaar|thanks?(?: you| a lot| so much)?|dhanyavaad|shukriya|regards|cheers|ok(?:ay)?|cool|great|please|plz|kindly|asap|yes|no|sure|haan|nahi|theek|ji|hai|there|in advance|let me know|call me|(?:please )?fix (?:it|this|that)|(?:but )?(?:i am|we are)|zz)\b[\s,!.]*)+$/i;
+  /^\W*(?:(?:hi+|hello|hey+|hii+|dear|namaste|namaskar|good (?:morning|evening|afternoon)|sir|madam|bro|bhai|yaar|thanks?(?: you| a lot| so much)?|dhanyavaad|shukriya|sorry|suno|accha|soch liya|regards|cheers|ok(?:ay)?|cool|great|please|plz|kindly|asap|yes|no|sure|haan|nahi|theek|ji|hai|there|in advance|let me know|call me|(?:please )?fix (?:it|this|that)|(?:but )?(?:i am|we are)|zz)\b[\s,!.]*)+$/i;
 const INTRO = /^\W*(?:(?:hi|hello|hey)\W+)?(?:(?:i|we)(?:'m| am| are| run| own| have a| have an| sell| do| make| teach| work)\b|my name\b|this is\b|main\b|hum\b|mera\b|meri\b|hamar[aei]\b)/i;
 const ASIDE = /^\s*(?:so|because|since|as|for|from|of|to|at|in|on|near|ke liye|kyunki|but|and|with|jisme|zz)?\s*$/i;
 
+/** Clauses cut at "and", "aur" and "with", with positions in the sentence. */
+function parts(s: Sentence, clauses: Clause[]): Clause[] {
+  return clauses.flatMap((c) => {
+    const out: Clause[] = [];
+    let from = c.start;
+    for (const m of s.text.slice(c.start, c.end).matchAll(/\s+(?:aur|and|plus|with|और)\s+/gi)) {
+      out.push({ ...c, start: from, end: c.start + m.index });
+      from = c.start + m.index + m[0].length;
+    }
+    return [...out, { ...c, start: from }];
+  });
+}
+
 function unreadParts(sentences: Sentence[], clauses: Map<string, Clause[]>, used: { sentenceId: string; start: number; end: number }[], answered: { messageId: string; start: number; end: number }[]): Unread[] {
   const out: Unread[] = [];
+  // Words that ask for something, or name something a site can hold.
+  const work = (text: string) => REQUEST.test(text) || ASK.test(text) || ITEM.test(text);
   for (const s of sentences) {
     if (answered.some((a) => a.messageId === s.messageId && a.start < s.end && a.end > s.start)) continue;
     if (HEADING.test(s.text)) continue;
     const mine = used.filter((u) => u.sentenceId === s.id).map((u) => ({ start: u.start - s.start, end: u.end - s.start }));
     const plain = read(s.text).text;
     if (!mine.length) {
-      if (!SMALL_TALK.test(plain) && !INTRO.test(plain) && s.text.replace(/[^\p{L}]/gu, '').length > 2) out.push({ id: `${s.messageId}:${s.start}`, messageId: s.messageId, start: s.start, end: s.end, text: s.text });
+      if (!SMALL_TALK.test(plain) && !INTRO.test(plain) && s.text.replace(/[^\p{L}]/gu, '').length > 2) out.push({ id: `${s.messageId}:${s.start}`, messageId: s.messageId, start: s.start, end: s.end, text: s.text, likely: work(plain) });
       continue;
     }
-    // Part of the sentence was read. Point out a list item or a request that wasn't.
-    for (const c of clauses.get(s.id) ?? []) {
+    // Part of the sentence was read. Point out every other part, so nothing goes missing without a word.
+    for (const c of parts(s, clauses.get(s.id) ?? [])) {
       if (mine.some((u) => u.start < c.end && u.end > c.start)) continue;
       const raw = s.text.slice(c.start, c.end).trim().replace(/^(?:and|aur|or|plus|also)\s+/i, '').replace(/[.!?,;:]+$/, '');
       const text = read(raw).text;
-      if (/^(?:not (?:needed|required)|nahi chahiye|later)$/i.test(text) || s.text[c.start - 1] === '(') continue;
-      const listItem = c.start > 0 && raw.split(/\s+/).length <= 4 && c.firmness !== 'conditional';
+      if (/^(?:not (?:needed|required|convinced|worth it)|no longer needed|nahi chahiye|later|(?:please )?take (?:it|that) out|(?:i )?hate (?:it|that)|i(?:'d| would) rather|(?:nahi )?lag rah[aei])$/i.test(text) || s.text[c.start - 1] === '(' || HEADING.test(raw)) continue;
       if (raw.replace(/[^\p{L}]/gu, '').length < 4 || SMALL_TALK.test(text) || INTRO.test(text) || ASIDE.test(text) || /^(?:so|because|since|for|from|at|in|near|whichever|kyunki|taaki|photos? are|we are|it is|that|which)\b/i.test(text) || /\bke liye\W*$/.test(text)) continue;
-      if (listItem || ((REQUEST.test(text) || ASK.test(text) || ITEM.test(text)) && raw.split(/\s+/).length > 2)) {
+      {
         const start = s.start + s.text.indexOf(raw, c.start);
-        out.push({ id: `${s.messageId}:${start}`, messageId: s.messageId, start, end: start + raw.length, text: raw });
+        out.push({ id: `${s.messageId}:${start}`, messageId: s.messageId, start, end: start + raw.length, text: raw, likely: work(text) || c.start > 0 && raw.split(/\s+/).length <= 5 && !/^(?:we|i|he|she|they|my|but|hum|main|mera|meri|if|agar)\b/i.test(text) });
       }
     }
   }
@@ -514,7 +535,7 @@ export function analyze(
   // Dates, money and vague words are the rules' job. The model may only add work items.
   aiClaims.filter((c) => c.category === 'feature').forEach(accept);
   // Whatever the catalogue has no name for is listed in the client's own words.
-  const read1 = claims.filter((c) => c.category !== 'style' && !ignored.has(c)).map((c) => ({ sentenceId: c.sentenceId, start: c.at ?? 0, end: (c.at ?? 0) + c.excerpt.length }));
+  const read1 = claims.filter((c) => c.category !== 'style' && !ignored.has(c)).map((c) => ({ key: c.key, sentenceId: c.sentenceId, start: c.at ?? 0, end: (c.at ?? 0) + c.excerpt.length }));
   const ai = taken.map((t) => ({ sentenceId: t.sentenceId, start: t.start - byId.get(t.sentenceId)!.start, end: t.end - byId.get(t.sentenceId)!.start }));
   const owns = new Set(messages.filter((m) => hasSite(read(m.text).text)).map((m) => m.id));
   ownWords(sentences, clauses, [...read1, ...ai], owns, groups.has('site'))

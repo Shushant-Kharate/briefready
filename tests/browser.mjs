@@ -100,7 +100,10 @@ async function journey(name, options) {
   });
   assert.match(await point(page, 'ordering').innerText(), /Changed since your price/);
   assert.match(await point(page, 'blog').innerText(), /New since your price/);
-  await reply(page, '');
+  await reply(page, '', async () => {
+    assert.equal(await row(page, 'ordering').getByRole('button', { name: /Use the new answer/ }).getAttribute('aria-pressed'), 'true', 'the newest answer is ready to accept');
+    await row(page, 'ordering').getByRole('button', { name: /Decide later/ }).click();
+  });
   assert.match(await point(page, 'ordering').innerText(), /two different things/);
   assert.doesNotMatch((await page.locator('#brief').inputValue()).split('*Not in this version*')[0].split('*Still to decide')[0], /orders on the site/i);
   await fits(page, `${name} conflict`);

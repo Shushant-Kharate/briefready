@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { asked as askedFrom, defaultQuestions, questions } from '@/lib/brief';
 import { example, REPLIES, SAMPLES } from '@/lib/example';
 import { sinceEstimate, standing, type Kind } from '@/lib/history';
+import { title } from '@/lib/plain';
 import { ClaimsReply, MAX_CHARS, MAX_MESSAGES } from '@/lib/schema';
 import { apply, EMPTY, OLD_STORE, record, restore, run, STORE, undo, type Decision, type Row, type Session } from '@/lib/session';
 import type { Lang, Message, Override, Point, Status } from '@/lib/types';
@@ -225,9 +226,15 @@ export default function App() {
     if (useAi) void askAi(messages);
   }
 
-  function applyReply(message: Message, rows: Row[], decisions: Record<string, Decision>) {
+  function applyReply(message: Message, rows: Row[], decisions: Record<string, Decision>, leaveOut: string[]) {
     if (!reviewing) return;
-    const next = apply(session, message, rows, decisions);
+    let next = apply(session, message, rows, decisions);
+    if (leaveOut.length) {
+      const now = run(next).points;
+      const overrides = { ...next.overrides };
+      const names = now.filter((p) => leaveOut.includes(p.key)).map((p) => { overrides[p.key] = { ...overrides[p.key], status: 'excluded', agreed: false, seen: p.evidence.length }; return title(p.statement); });
+      next = record(next, { ...next, overrides }, 'choice', `You left out “${short(names.join(', '))}”`);
+    }
     setPast((p) => [...p.slice(-19), session]);
     setSession(next);
     setReply('');
@@ -294,22 +301,30 @@ export default function App() {
       since={estimate ? sinceEstimate(p, estimate.points) : undefined}
       onChange={(patch) => change(p, patch)} onReset={() => reset(p)} />
   );
+  const looseItem = (u: (typeof loose)[number]) => (
+    <li key={u.id}>
+      <q>{u.text}</q>
+      <div className="actions">
+        <button aria-label={`Client wants this: ${u.text}`} onClick={() => addPoint(u.text, 'confirmed', u.id)}>Client wants this</button>
+        <button aria-label={`Not sure: ${u.text}`} onClick={() => addPoint(u.text, 'unclear', u.id)}>Not sure</button>
+        <button aria-label={`Ignore: ${u.text}`} onClick={() => { setPast((p) => [...p.slice(-19), session]); setSession({ ...session, dismissed: [...session.dismissed, u.id] }); }}>Ignore</button>
+      </div>
+    </li>
+  );
+  const asides = loose.filter((u) => !u.likely);
   const looseList = loose.length > 0 && (
     <section key="loose" className="list loose" aria-labelledby="h-loose">
-      <h2 id="h-loose">We couldn’t place this <span className="count">{loose.length}</span></h2>
-      <p className="small">Read these words yourself, so nothing is missed.</p>
+      <h2 id="h-loose">We couldn’t place this <span className="count">{loose.length - asides.length}</span></h2>
+      <p className="small">{loose.length > asides.length ? 'Read these words yourself, so nothing is missed.' : 'Nothing that looks like work.'}</p>
       <ul>
-        {loose.map((u) => (
-          <li key={u.id}>
-            <q>{u.text}</q>
-            <div className="actions">
-              <button aria-label={`Client wants this: ${u.text}`} onClick={() => addPoint(u.text, 'confirmed', u.id)}>Client wants this</button>
-              <button aria-label={`Not sure: ${u.text}`} onClick={() => addPoint(u.text, 'unclear', u.id)}>Not sure</button>
-              <button aria-label={`Ignore: ${u.text}`} onClick={() => { setPast((p) => [...p.slice(-19), session]); setSession({ ...session, dismissed: [...session.dismissed, u.id] }); }}>Ignore</button>
-            </div>
-          </li>
-        ))}
+        {loose.filter((u) => u.likely).map(looseItem)}
       </ul>
+      {asides.length > 0 && (
+        <details>
+          <summary>Other things the client said ({asides.length})</summary>
+          <ul>{asides.map(looseItem)}</ul>
+        </details>
+      )}
     </section>
   );
   const clashList = clashes.length > 0 && (
@@ -464,7 +479,7 @@ export default function App() {
           </div>
 
           <div className="panel" hidden={reviewing || step !== 'brief'}>
-            <Brief key={session.messages[0].text} points={shown} unread={loose.map((u) => u.text)} />
+            <Brief key={session.messages[0].text} points={shown} unread={loose.filter((u) => u.likely).map((u) => u.text)} />
             <History history={session.history} estimate={session.estimate} lang={session.lang} onEstimate={() => commit(session, 'estimate', 'Price sent', 'Saved. New changes will be listed below.')} />
           </div>
         </main>

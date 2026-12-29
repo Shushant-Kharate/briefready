@@ -33,7 +33,8 @@ function numbered(original: string, count: number): Piece[] {
     const previous = kept[kept.length - 1]?.n ?? 0;
     if (f.n <= previous) return;
     const fills = f.n === previous + 1 && labels.slice(i + 1).some((x) => x.n === f.n + 1 && !x.unit);
-    if (f.unit && !f.firm && !fills) return;
+    const last = kept.length > 1 && f.n === count && f.n === previous + 1;
+    if (f.unit && !f.firm && !fills && !last) return;
     // With no comma or line break before it, a number only counts if it is the next one.
     if (!/(?:^|[\n,;.!?]\s*)$/.test(text.slice(0, f.at)) && f.n !== previous + 1) return;
     if (!kept.length && !f.firm && !/(?:^|[\n,;.!?:]\s*)$/.test(text.slice(0, f.at))) return;

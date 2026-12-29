@@ -11,7 +11,7 @@ type Props = {
   asked: Asked[];
   /** False when the questions were never copied, so the match is against the ones ticked now. */
   copied: boolean;
-  onApply: (message: Message, rows: Row[], decisions: Record<string, Decision>) => void;
+  onApply: (message: Message, rows: Row[], decisions: Record<string, Decision>, leaveOut: string[]) => void;
   onCancel: () => void;
 };
 
@@ -24,7 +24,8 @@ function kept(text: string): { links: Record<number, string>; decisions: Record<
   return { links: {}, decisions: {} };
 }
 
-const usual = (row: Row): Decision => (row.conflict ? 'open' : row.yours ? 'reject' : 'accept');
+/** The newest answer is the likely one. The user still sees both before anything changes. */
+const usual = (row: Row): Decision => (row.conflict ? 'later' : row.yours ? 'reject' : 'accept');
 
 export default function Review({ session, text, asked, copied, onApply, onCancel }: Props) {
   const match = useMemo(() => matchAnswers(text, asked), [text, asked]);
@@ -48,11 +49,19 @@ export default function Review({ session, text, asked, copied, onApply, onCancel
   }, [text, asked, links, match, session.messages.length]);
 
   const result = useMemo(() => preview(session, message), [session, message]);
-  const decided = (row: Row) => decisions[row.key] ?? usual(row);
+  // "Online payment" and "how customers pay" are one decision for the user.
+  const twin = (key: string) => (key === 'payment' && result.rows.some((r) => r.key === 'checkout') ? 'checkout' : key);
+  const decided = (row: Row) => decisions[twin(row.key)] ?? usual(row);
+  const shown = result.rows.filter((r) => twin(r.key) === r.key);
+  // The reply names something already on the list, and the app sees no change. It may have missed a "no".
+  const quiet = result.after.points.filter((p) => p.category === 'feature' && p.key !== 'site' && !p.added && p.status !== 'excluded'
+    && p.evidence.some((e) => e.quote.messageId === message.id) && p.evidence.some((e) => e.quote.messageId !== message.id)
+    && !result.rows.some((r) => r.key === p.key));
+  const [leaveOut, setLeaveOut] = useState<string[]>([]);
   const rejected = result.rows.filter((r) => !r.yours && decided(r) === 'reject').map((r) => r.key);
   const follow = useMemo(() => (rejected.length ? preview(session, { ...message, skip: rejected }).follow : result.follow), [session, message, result, rejected.join()]);
-  const undecided = result.rows.filter((r) => r.conflict && decided(r) === 'open').length;
-  const taking = result.rows.filter((r) => decided(r) === 'accept' || decided(r) === 'later').length;
+  const undecided = shown.filter((r) => r.conflict && decided(r) === 'open').length;
+  const taking = shown.filter((r) => decided(r) === 'accept' || decided(r) === 'later').length + leaveOut.length;
   const set = (key: string, d: Decision) => setDecisions((s) => ({ ...s, [key]: d }));
 
   return (
@@ -83,9 +92,9 @@ export default function Review({ session, text, asked, copied, onApply, onCancel
         </details>
       )}
 
-      {result.rows.length ? (
+      {shown.length ? (
         <ul className="changes">
-          {result.rows.map((row) => {
+          {shown.map((row) => {
             const d = decided(row);
             const name = title(row.after?.statement ?? row.before?.statement ?? '');
             const option = (value: Decision, label: string) => (
@@ -113,7 +122,20 @@ export default function Review({ session, text, asked, copied, onApply, onCancel
             );
           })}
         </ul>
-      ) : <p>This reply doesn’t change any point. You can still add it to the conversation.</p>}
+      ) : <p className={result.unread.length || quiet.length ? 'alert' : ''}>This reply doesn’t change any point. {result.unread.length || quiet.length ? 'Read it yourself before you go on: the app may have missed something.' : 'You can still add it to the conversation.'}</p>}
+
+      {quiet.length > 0 && (
+        <div className="aside quiet-ones">
+          <h3>Also mentioned, with no change found</h3>
+          <p className="small">If the client is cancelling one of these, leave it out here.</p>
+          <ul>
+            {quiet.map((p) => {
+              const out = leaveOut.includes(p.key);
+              return <li key={p.key}><span>{title(p.statement)}</span> <button aria-pressed={out} aria-label={`Leave it out: ${title(p.statement)}`} onClick={() => setLeaveOut(out ? leaveOut.filter((k) => k !== p.key) : [...leaveOut, p.key])}>Leave it out</button></li>;
+            })}
+          </ul>
+        </div>
+      )}
 
       {follow.length > 0 && (
         <div className="aside">
@@ -136,7 +158,7 @@ export default function Review({ session, text, asked, copied, onApply, onCancel
       )}
 
       <div className="row next">
-        <button className="primary" onClick={() => { try { sessionStorage.removeItem(KEEP); } catch { /* Nothing was kept. */ } onApply(message, result.rows, decisions); }}>{taking ? `Yes, make ${taking === 1 ? 'this change' : `these ${taking} changes`}` : undecided ? 'Add the reply and decide later' : 'Add the reply without changes'}</button>
+        <button className="primary" onClick={() => { try { sessionStorage.removeItem(KEEP); } catch { /* Nothing was kept. */ } onApply(message, result.rows, Object.fromEntries(result.rows.map((r) => [r.key, decided(r)])), leaveOut); }}>{taking ? `Yes, make ${taking === 1 ? 'this change' : `these ${taking} changes`}` : undecided ? 'Add the reply and decide later' : 'Add the reply without changes'}</button>
         <button onClick={onCancel}>Go back</button>
       </div>
     </section>
