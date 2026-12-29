@@ -56,13 +56,13 @@ const CONDITION = /\b(?:if|unless|depending on|depends on|provided that|in case|
 /** Hindi "mat" (don't) needs a verb after it or nothing. Otherwise it is an English mat. */
 const MAT = "mat(?=\\s+(?:daalo|daal|rakho|rakh|dena|dijiye|karo|karna|kar|lagao|laga|banao|bana|dikhao|likhna|add karo|add karna|bhejna|chhedo|chhedna|bolna|poochna|lena|lagwana|bechna|jodna)\\b)|(?<!\\b(?:yoga|gym|floor|door|a|the|our|this) )mat(?=\\W*$)";
 const NEGATION = new RegExp(
-  `^\\W*na(?=\\s)|\\b(?:don'?t|do not|does not|doesn'?t|no|not|never|none|skip|without|avoid|drop|remove|leave out|exclude|except|won'?t|cancel|forget|scrap|nahi|${MAT}|na chahiye|rehne (?:do|doo|dena|dijiye)|chhod(?:o| (?:do|doo|dena|dijiye))|bhool ja(?:o|iye)|(?:wahi|same|waisa hi) rakho|band (?:rakh\\w*|kar\\w*)|na (?:likha|likho|dikhe|dikhao|ho|aaye|rakho|daalo)|hatao|hata (?:do|doo|dena)|nikaal (?:do|doo|dena)|bina)\\b`,
+  `^\\W*na(?=\\s)|\\b(?:don'?t|do not|does not|doesn'?t|no|not|never|none|skip|without|avoid|drop|remove|leave out|exclude|except|won'?t|cancel|forget|scrap|instead of|leave (?:(?:the|a|an|this|that|my|our) )?(?:[\\w-]+ ){1,4}(?:for now|for later|out|off|aside)|nahi|${MAT}|na chahiye|rehne (?:do|doo|dena|dijiye)|chhod(?:o| (?:do|doo|dena|dijiye))|bhool ja(?:o|iye)|(?:wahi|same|waisa hi) rakho|band (?:rakh\\w*|kar\\w*)|na (?:likha|likho|dikhe|dikhao|ho|aaye|rakho|daalo)|hatao|hata (?:do|doo|dena|dijiye)|nikaal (?:do|doo|dena|dijiye)|bina)\\b`,
   'i',
 );
 /** A Hindi "no" comes after the thing it refuses, so it doesn't run on to the next item. */
 const HINDI_NO = new RegExp(`\\b(?:nahi|${MAT}|rehne|hatao|hata|nikaal)\\b`, 'i');
 const EXISTING =
-  /\b(?:already (?:have|has|got|had|using)|(?:had|have had) (?:a|an|the|our|one|some)|(?:cousin|friend|brother|sister|son|daughter|wife|husband|partner|colleague|someone|everyone|people) (?:says?|said|suggest(?:s|ed)|told|thinks?)|used to have|(?:old|current|existing|previous) (?:site|website|one|page) (?:has|had)|(?:banaya|banayi|banai|bani) th[aei]|wahi se|(?:is|are|was|were) getting|(?:their|competitor'?s?|other) (?:site|website|page)|(?:competitors?|others?) (?:have|has)|pehle se (?:hai|bana)|purani (?:site|website)|(?:saamne|padosi|pados|doosre|dusre)(?: \w+)? wal[aei]|(?:aat[ei]|kart[aei]|let[aei]|det[aei]|bech[t][aei]|mangwat[ei]|chalat[ei]) (?:hai|hain|hu|hun|hoon|h))\b/i;
+  /\b(?:already (?:have|has|got|had|using)|(?:had|have had) (?:a|an|the|our|one|some)|(?:cousin|friend|brother|sister|son|daughter|wife|husband|partner|colleague|someone|everyone|people) (?:says?|said|suggest(?:s|ed)|told|thinks?)|used to have|(?:old|current|existing|previous) (?:site|website|one|page) (?:has|had)|(?:banaya|banayi|banai|bani) th[aei]|wahi se|(?:is|are|was|were) getting|nobody|no one|mostly (?:on|through|via)|(?:their|competitor'?s?|other) (?:site|website|page)|(?:competitors?|others?) (?:have|has)|pehle se (?:hai|bana)|purani (?:site|website)|(?:saamne|padosi|pados|doosre|dusre)(?: \w+)? wal[aei]|(?:aat[ei]|kart[aei]|let[aei]|det[aei]|bech[t][aei]|mangwat[ei]|chalat[ei]) (?:hai|hain|hu|hun|hoon|h))\b/i;
 const QUESTION_START =
   /^(?:and |so |also |but |then )?(?:can|could|would|will|is|are|do|does|did|should|shall|how|what(?! (?:i|we) (?:had|have|want|need|mean)\b)|when|which|who|where|kya|kab|kitna)\b(?! (?:have|has|be|include|contain|show|look)\b)/i;
 export const REQUEST =
@@ -83,6 +83,8 @@ const BOUNDARY = new RegExp(
     "\\s(?=(?:with no|without|maybe|perhaps|possibly|no|not(?! (?:too|very|that|so)\\b)|don'?t|do not|skip|except|because|since|so that|so (?:we|i|people|customers|visitors|users)|if|agar|jisme|jismein)\\s)",
     // "bina login" refuses what follows it. "login ke bina" refuses what came before.
     '(?<!\\bke)\\s(?=bina\\s)',
+    // "Instead of a contact form just put my number"
+    '\\s(?=just (?:put|add|show|have|give|use)\\b)',
     '(?<=\\bke bina)\\s',
     // Hindi puts the verb last, so a new item can start right after it with no comma.
     '(?<=\\b(?:chahiye|karo|daalo|lagao|banao|rakho|hatao|nahi|(?:kar|bana|daal|laga|rakh|hata|rehne) (?:do|doo|dena)))\\s+(?!(?:chahiye|hai|hain|hoga|hogi|ho|tha|thi|the|karo|karna|karni|kar|do|doo|dena|de|ki|ka|ke|ko|jo|jaldi|abhi|tak|ya|bhi|hota|hoti|hote|to|toh|na|nahi|mein|me|please|yaar|sir|ji|bhai|rakho|daalo|lagao|banao|zaroori|zaroorat|pata|for|by|with|on|in)\\b)(?=\\S)',

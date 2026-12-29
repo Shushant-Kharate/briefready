@@ -37,15 +37,20 @@ describe.each([['set-1', 'set-1-first', 0], ['set-1', 'set-1-after', 1], ['set-2
   });
 });
 
-/** Fixes made after a set was marked must not lose anything that was right, or confirm anything new. */
-it.each(['set-3', 'set-4'])('since %s was marked, only points marked wrong have left the checklist', (set) => {
+/** Fixes made after a set was marked must not lose anything that was right. What they add has to be in the answers. */
+const ADDED: Record<string, string> = {
+  'set-3 16': 'Build a website', // "a new website for the temple"
+  'set-4 16': 'Build a website', // "a new website"
+  'set-4 5': 'Include “purani site ka phone number galat hai, change”', // "correct the phone number on the existing site"
+};
+it.each(['set-3', 'set-4'])('since %s was marked, nothing right has left the checklist', (set) => {
   const marked: { rows: { text: string; confirmed: { point: string }[] }[] } = read(`${set}-first-output`);
   const marks: Marks[] = read(`${set}-first-judgement`).messages;
   marked.rows.forEach((row, i) => {
     const now = analyze([{ id: 'm1', text: row.text }]).points.filter((p) => p.status === 'confirmed').map((p) => p.statement);
     const right = row.confirmed.filter((_, k) => marks[i].confirmed[k] === 'right').map((p) => p.point);
     expect(now).toEqual(expect.arrayContaining(right));
-    expect(row.confirmed.map((p) => p.point)).toEqual(expect.arrayContaining(now));
+    expect([...row.confirmed.map((p) => p.point), ADDED[`${set} ${marks[i].id}`]]).toEqual(expect.arrayContaining(now));
   });
 });
 

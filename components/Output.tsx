@@ -20,9 +20,29 @@ type DraftProps = {
   children?: React.ReactNode;
 };
 
+const editKey = (id: string) => `briefready-edit-${id}`;
+function keptEdit(id: string): { text: string; basis: string } | null {
+  try {
+    const old = JSON.parse(sessionStorage.getItem(editKey(id)) ?? 'null');
+    return typeof old?.text === 'string' && typeof old.basis === 'string' ? old : null;
+  } catch {
+    return null;
+  }
+}
+/** A new conversation starts with fresh text. */
+export function forgetEdits() {
+  try { ['message', 'brief', 'note'].forEach((id) => sessionStorage.removeItem(editKey(id))); } catch { /* Nothing was kept. */ }
+}
+
 /** Generated text the user can edit. Their version stays until they ask for a fresh one. */
 export function Draft({ id, title, generated, rows, copyLabel = 'Copy', finish = (t) => t, share, sent, onCopied, children }: DraftProps) {
-  const [edit, setEdit] = useState<{ text: string; basis: string } | null>(null);
+  const [edit, setEdit] = useState<{ text: string; basis: string } | null>(() => keptEdit(id));
+  useEffect(() => {
+    try {
+      if (edit) sessionStorage.setItem(editKey(id), JSON.stringify(edit));
+      else sessionStorage.removeItem(editKey(id));
+    } catch { /* The edit lasts until a refresh. */ }
+  }, [id, edit]);
   const [copied, setCopied] = useState<'' | 'yes' | 'no'>('');
   const text = edit?.text ?? generated;
   useEffect(() => setCopied(''), [text]);

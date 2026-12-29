@@ -10,7 +10,8 @@ import type { Lang, Message, Override, Point, Status } from '@/lib/types';
 import { hasHindi, read } from '@/lib/words';
 import Conversation, { ReplyBox } from './Conversation';
 import History from './History';
-import { Ask, Brief } from './Output';
+import { Ask, Brief, forgetEdits } from './Output';
+import { isOwn } from '@/lib/own-words';
 import PointCard from './PointCard';
 import Review from './Review';
 
@@ -44,8 +45,8 @@ const store = (key: string, value: string | null) => {
 
 /** "Can you edit my wedding video?" mentions a video, but it isn't a website job. */
 const notSite = (text: string, points: Point[]) => {
-  const work = points.filter((p) => p.category === 'feature' && p.evidence.length);
-  return work.length > 0 && work.every((p) => ['video', 'logo', 'social'].includes(p.key)) && !/\b(?:web|website|site|page|online|app|store|link)\b|वेबसाइट|साइट/i.test(read(text).text);
+  const work = points.filter((p) => p.category === 'feature' && p.evidence.length && !isOwn(p.key));
+  return work.every((p) => ['video', 'logo', 'social'].includes(p.key)) && !/\b(?:web|website|site|page|online|app|store|link)\b|वेबसाइट|साइट/i.test(read(text).text);
 };
 
 export default function App() {
@@ -194,6 +195,7 @@ export default function App() {
 
   function open(next: Session, at: Step = 'check') {
     setStep(at);
+    forgetEdits();
     setSession(next);
     setPast([]);
     setDraft('');

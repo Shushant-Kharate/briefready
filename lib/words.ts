@@ -20,6 +20,7 @@ function fold(word: string): string {
 
 const DEVANAGARI = table(`
 tay = तय
+dijiye = दीजिए दीजिये
 maang = माँग मांग
 rahe = रहे
 rahi = रही

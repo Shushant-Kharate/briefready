@@ -49,3 +49,31 @@ it('does not list what happened at home as work, and trims the amount', () => {
   expect(list('confirmed', 'Need a site.', 'We talked at home and now we want a blog.')).not.toContain('Include “talked at home”');
   expect(at('budget', 'Need a site. Our budget is Rs 45,000.')?.statement).toBe('Client mentioned Rs 45,000. You have not accepted this yet.');
 });
+
+describe('found by the second review', () => {
+  const start = 'Need a site with a gallery and a blog.';
+  it.each([
+    ['Actually we do want online payment.', 'Leave the online payment for now.', 'checkout'],
+    [start, 'Leave the blog for now.', 'blog'],
+    [start, 'ब्लॉग हटा दीजिए।', 'blog'],
+  ])('%s then %s', (first, second, key) => {
+    const point = at(key, first, second);
+    expect(point?.tag).toBe('Conflict');
+    expect(point?.conflict?.[1].firmness).toBe('excluded');
+  });
+  it('"instead of a contact form" does not ask for one', () => {
+    const text = 'Website chahiye. Instead of a contact form just put my phone number.';
+    expect(at('contact-form', text)?.status).not.toBe('confirmed');
+    expect(list('confirmed', text).join()).toMatch(/phone number/i);
+  });
+  it.each([
+    ['Need a site. The old one is there but nobody can log in to it lol.', 'login'],
+    ['Need a site. We sell mostly on Instagram.', 'social'],
+  ])('%s', (text, key) => expect(at(key, text)?.status).not.toBe('confirmed'));
+  it('does not take the day photos arrive as the launch date', () => {
+    const text = 'Me, by 5 January';
+    const { points } = analyze([{ id: 'm1', text: 'Need a website live by 10 February.' }, { id: 'm2', text, answers: [{ key: 'content', text: 'Who will send the text and photos?', category: 'decision', statement: 'Text and photos', start: 0, end: text.length }] }]);
+    expect(points.find((p) => p.key === 'deadline')?.statement).toContain('10 February');
+    expect(points.find((p) => p.key === 'deadline')?.tag).not.toBe('Conflict');
+  });
+});

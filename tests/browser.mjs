@@ -144,7 +144,7 @@ async function rough() {
   const box = page.getByLabel('Client’s message');
   await box.fill('   ');
   assert.equal(await page.getByRole('button', { name: 'Sort this request' }).isDisabled(), true);
-  for (const text of ['asdf qwer zxcv', '😀😀😀', '12345', 'Can you edit my wedding video by next Saturday?']) {
+  for (const text of ['asdf qwer zxcv', '😀😀😀', '12345', 'Can you edit my wedding video by next Saturday?', 'Can you fix my leaking tap and paint the hall this week?']) {
     await box.fill(text);
     await page.getByRole('button', { name: 'Sort this request' }).click();
     await page.getByText('This doesn’t look like a website request').waitFor();
@@ -353,6 +353,8 @@ async function editing() {
 
   await go(page, 'Ask');
   await page.locator('#message').fill('My own message');
+  await page.reload();
+  assert.equal(await page.locator('#message').inputValue(), 'My own message', 'an edited message survives a refresh');
   await go(page, 'Check');
   await openPoint(page, 'site');
   await point(page, 'site').getByRole('button', { name: /^Remove/ }).click();

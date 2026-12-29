@@ -458,7 +458,10 @@ export function analyze(
       const raw = m.text.slice(a.start, a.end);
       const target = TARGET[a.key] ?? a.key;
       const here = claims.filter((c) => byId.get(c.sentenceId)?.messageId === m.id && position(c) >= a.start && position(c) < a.end);
-      const has = new Set(here.map((c) => c.key));
+      // "Who sends the photos?" "Me, by 5 January": that is not the launch date.
+      const mine = target === 'content' ? here.filter((c) => c.key === 'deadline') : [];
+      mine.forEach((c) => ignored.add(c));
+      const has = new Set(here.filter((c) => !mine.includes(c)).map((c) => c.key));
       if (here.some((c) => c.category === 'feature')) has.add('*');
       const meaning = understand(a, raw, has);
       const evidenceBase = {

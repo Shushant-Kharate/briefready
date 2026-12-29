@@ -15,7 +15,7 @@ export type Feature = {
 };
 
 const NOT_THE_JOB =
-  '(?<!\\b(?:the|my|our|your|this|that) )(?<!\\b(?:old|current|existing|previous|their|your|other|competitor|competitors|competitor\'s) )';
+  '(?<!\\b(?:the|my|our|your|this|that) )(?<!\\b(?:old|purani|purane|current|existing|previous|their|your|other|competitor|competitors|competitor\'s) )';
 
 export const SITE_RE = new RegExp(
   `${NOT_THE_JOB}(?<!\\b(?:don't|dont|do not) have (?:a |any |our )?)(?<!\\bno )\\b(?:web ?site|web ?page|site|web app|portfolio|online store|e-?commerce store)\\b(?! (?:nahi hai|in mind|for reference|pe|par|mein)\\b)`,

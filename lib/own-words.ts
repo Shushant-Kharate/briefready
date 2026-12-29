@@ -22,7 +22,7 @@ export const ASK = new RegExp(
   'i',
 );
 /** A refusal of work, not just a sentence with "nahi" in it ("it does not open", "I have no one to do it"). */
-const REFUSE = /\b(?:nahi (?:bhi )?(?:chahiye|lena|leni|dena|deni|rakho|likhna|daalo|dikhao|karna|karni|lagao|banao|hona)|(?:chahiye|lena|dena|likhna|daalo|dikhao|bechna|karna|rakho|banao|online) (?:bhi )?nahi|mat|rehne do|rehne dena|chhod (?:do|dena|dijiye)|zaroorat nahi|jhanjhat nahi|bina|no|without|don'?t (?:need|want|add|include|show)|do not (?:need|want|add|include|show)|not needed|skip|remove|leave out|avoid|forget|scrap|band rakh\w*|na (?:likha|likho|dikhe|dikhao|ho|rakho|daalo))\b|\bnahi\W*$/i;
+const REFUSE = /\b(?:nahi (?:bhi )?(?:chahiye|lena|leni|dena|deni|rakho|likhna|daalo|dikhao|karna|karni|lagao|banao|hona)|(?:chahiye|lena|dena|likhna|daalo|dikhao|bechna|karna|rakho|banao|online) (?:bhi )?nahi|mat|rehne do|rehne dena|chhod (?:do|dena|dijiye)|zaroorat nahi|jhanjhat nahi|bina|no|without|don'?t (?:need|want|add|include|show)|do not (?:need|want|add|include|show)|not needed|skip|remove|leave out|avoid|forget|scrap|instead of|leave [^.]*(?:for now|for later|out|off|aside)|band rakh\w*|na (?:likha|likho|dikhe|dikhao|ho|rakho|daalo))\b|\bnahi\W*$/i;
 
 /** Money, timing and small talk belong to other rules or to nobody. */
 const NOT_WORK = /\b(?:cost|quotation|quote (?:bhej|do|batao|karo)|kharcha|suggest|charge \d+|kitna|kitne|loge|lagega|lagenge|paise|paisa|price batao|mehe?nga|mahanga|sasta|budget|jaldi|urgent|possible|payega|call me|let me know|confuse|monthly(?! fees)|professional|look|bhejna hai|discount|advance de|access|theme|colou?r|design (?:theek|accha))\b/i;
@@ -37,7 +37,7 @@ const HELLO = /^\W*(?:namaste|namaskar|pranam|hello|hi|hey|dear|thanks?|kyunki|b
 /** "We sell phones", "orders come on WhatsApp": how things are today, not a request. */
 const FACT = /\b(?:\w+t[eia]|rah[aei]|gay[aei]|hu[aei]|chuk[aei]) (?:hai|hain|hu|hun|hoon|hoo|h|tha|thi|the)\W*$|\b(?:hu|hun|hoon)\W*$|\bke liye\W*$|\b(?:lenge|lungi|lunga)\W*$|\bwahi se\b|\b(?:already|abhi tak|pehle se)\b|\b(?:shop|store|dukaan|business|company|firm|unit) (?:hai|hain|h)\b/i;
 
-const LEAD = /^(?:[^\p{L}\p{N}₹]+|what (?:i|we) (?:had|have) in mind(?: is)?(?: that)?|(?:people|customers|users|visitors|clients|buyers|they) (?:can|could|should|must)(?: be able to)?|(?:forget|scrap)(?: about)?|(?:h|hai|hain|hi|toh?|and|aur|or|ya|plus|also|bhi|jisme|jismein|jahan|jaha|jis|jisse|isliye|to|toh|so|but|lekin|par|pe|mein|me|with|ki|ka|ke|ko|ek|a|an|the|our|my|bas|sirf|just|please|pls|we|i|you|needs?|wants?|would|like|add|show|display|include|have|has|should|must|can|build|make|create|put|mujhe|hum|humko|usme|usmein|uske|unka|unki|uska|uski|baaki|bhai|haan|matlab|some|freelancer|jaise|nahi|no|not|without|bina|don't|koi|pehle socha tha)(?![\p{L}\p{M}\p{N}])|(?:web ?site|site|page|home ?page) (?:pe|par|mein|me|should|must|ka|ki|ke|to)(?![\p{L}\p{M}\p{N}]))/iu;
+const LEAD = /^(?:[^\p{L}\p{N}₹]+|what (?:i|we) (?:had|have) in mind(?: is)?(?: that)?|what (?:i|we) want is(?: that)?|instead of|(?:people|customers|users|visitors|clients|buyers|they) (?:can|could|should|must)(?: be able to)?|(?:forget|scrap)(?: about)?|(?:h|hai|hain|hi|toh?|and|aur|or|ya|plus|also|bhi|jisme|jismein|jahan|jaha|jis|jisse|isliye|to|toh|so|but|lekin|par|pe|mein|me|with|ki|ka|ke|ko|ek|a|an|the|our|my|bas|sirf|just|please|pls|we|i|you|needs?|wants?|would|like|add|show|display|include|have|has|should|must|can|build|make|create|put|mujhe|hum|humko|usme|usmein|uske|unka|unki|uska|uski|baaki|bhai|haan|matlab|some|freelancer|jaise|nahi|no|not|without|bina|don't|koi|pehle socha tha)(?![\p{L}\p{M}\p{N}])|(?:web ?site|site|page|home ?page) (?:pe|par|mein|me|should|must|ka|ki|ke|to)(?![\p{L}\p{M}\p{N}]))/iu;
 const TRAIL = /(?:[^\p{L}\p{M}\p{N})%]+|(?<![\p{L}\p{M}\p{N}])(?:toh? (?:mast|accha|badhiya|cute|nice) \w+|chahiye|hai|hain|h|ho|hona|hoga|hogi|jaye|jaaye|jani|jana|do|doo|dena|deni|dijiye|de|bhi|to|toh|please|pls|also|too|zaroor|zaroori|must|saath|sath|with|daalo|daal|dal|laga|lagao|dikhao|dikhe|dikh|likhna|likh|likha|rakho|rakh|karo|kar|karna|karni|banao|bana|aa|aaye|mil|sake|na|nahi|mat|rehne|chhod|needed|abhi|bilkul|isliye|bas|zaroorat|jodna|jod|jhanjhat|wo|woh|vo|ye|yeh|usko|unko|lena|leni|is baar|ke|ki|ka|in|on|for|pe|par|mein|(?<!about )me|at|to|by|abhi \w+ ne pass|padegi|padega))$/iu;
 const EMPTY = new Set('website site web page pages naya nayi new purani purana old simple basic proper modern good nice accha sab sabhi all everything kuch it them this that ye yeh wo woh vo bhai option kaam work thing things chiz cheez ho online version poori pura not redo our itna hi kiya padegi likhna is baar time one ones iss agar if easy dono theek wala wali wale'.split(' '));
 
@@ -47,7 +47,7 @@ const CHATTER = /^\W*(?:(?:actually|basically|honestly|yes|yeah|yep|yup|no|nope|
 /** A title over a list, not an item in it. */
 export const HEADING = /^\W*(?:requirements?|features?|pages?|sections?|details?|scope|budget|deadline|timeline|notes?|must[- ]haves?|nice[- ]to[- ]haves?|content)\W*$|:\s*$/i;
 /** "We talked at home and now...": what happened, not what to build. */
-const STORY = /^(?:talked|spoke|discussed|thought|met|checked|heard|saw)\b/i;
+const STORY = /^(?:talked|spoke|discussed|thought|met|checked|heard|saw|changed (?:my|our) minds?|bol rah[aei])\b/i;
 
 const MAX_WORDS = 14;
 
