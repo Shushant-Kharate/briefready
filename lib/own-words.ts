@@ -41,6 +41,9 @@ const LEAD = /^(?:[^\p{L}\p{N}₹]+|(?:h|hai|hain|hi|toh?|and|aur|or|ya|plus|als
 const TRAIL = /(?:[^\p{L}\p{M}\p{N})%]+|(?<![\p{L}\p{M}\p{N}])(?:toh? (?:mast|accha|badhiya|cute|nice) \w+|chahiye|hai|hain|h|ho|hona|hoga|hogi|jaye|jaaye|jani|jana|do|doo|dena|deni|dijiye|de|bhi|to|toh|please|pls|also|too|zaroor|zaroori|must|saath|sath|with|daalo|daal|dal|laga|lagao|dikhao|dikhe|dikh|likhna|likh|likha|rakho|rakh|karo|kar|karna|karni|banao|bana|aa|aaye|mil|sake|na|nahi|mat|rehne|chhod|needed|abhi|bilkul|isliye|bas|zaroorat|jodna|jod|jhanjhat|wo|woh|vo|ye|yeh|usko|unko|lena|leni|is baar|ke|ki|ka|in|on|for|pe|par|mein|(?<!about )me|at|to|by|abhi \w+ ne pass|padegi|padega))$/iu;
 const EMPTY = new Set('website site web page pages naya nayi new purani purana old simple basic proper modern good nice accha sab sabhi all everything kuch it them this that ye yeh wo woh vo bhai option kaam work thing things chiz cheez ho online version poori pura not redo our itna hi kiya padegi likhna is baar time iss agar if easy dono theek wala wali wale'.split(' '));
 
+/** "Actually, add a blog": a piece made only of these is how people talk, not something to build. */
+const CHATTER = /^\W*(?:(?:actually|basically|honestly|yes|yeah|yep|yup|no|nope|ok(?:ay)?|sure|great|perfect|cool|fine|hmm+|btw|by the way|well|wait|sorry|thanks?|thank you|first(?:ly)?|first of all|second(?:ly)?|next|last(?:ly)?|finally|one more thing|one last thing|another thing|ek aur|ek cheez|cheez|also|anyway|sir|madam|ma'?am|ji|haan|bhai(?:ya)?|bro|dear|yaar|dost|didi|suno|dekho|dekhiye|theek|arre|achh?a|acha|please|plz)\b\W*)+$/i;
+
 const MAX_WORDS = 14;
 
 export type Taken = { sentenceId: string; start: number; end: number };
@@ -99,7 +102,7 @@ export function ownWords(sentences: Sentence[], clauses: Map<string, Clause[]>, 
         const words = piece.split(/\s+/).filter(Boolean);
         if (!words.length || words.length > MAX_WORDS) continue;
         if (!words.some((w) => w.replace(/[^\p{L}]/gu, '').length > 1 && !EMPTY.has(w.toLowerCase()))) continue;
-        if (NOT_WORK.test(piece) || TIMING.test(piece)) continue;
+        if (NOT_WORK.test(piece) || TIMING.test(piece) || CHATTER.test(piece)) continue;
         const short = i > 0 && words.length <= 5 && /^(?:change|update|theek|fix)\b/i.test(piece);
         // "The form is broken, will you fix it?" is one request.
         if (short && i > 0 && BROKEN.test(read(s.text.slice(list[i - 1].start, list[i - 1].end)).text)) continue;

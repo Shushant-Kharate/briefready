@@ -109,7 +109,7 @@ Stack: Next.js, TypeScript, React, Zod, plain CSS, Vitest, Playwright and axe. H
 | Set 2, first run | 82 of 122 (67%) | 95 of 123 | 25 of 37 | 24 of 37 |
 | **Set 3, first run, the app as it is today** | **80 of 114 (70%)** | **96 of 119 (81%)** | **33 of 38 (87%)** | **28 of 37 (76%)** |
 
-The last row is the fair score. The rules were committed before each unseen set was run, each set was run once, and nothing was changed after set 3.
+The last row is the fair score. The rules were committed before each unseen set was run, and each set was run once. One bug was fixed after set 3: replies such as "Actually, add a blog" listed "Actually" as work. On set 3 this only removes one junk entry ("actually wait") from an out-of-scope list, which none of these scores count, and a test checks that everything else is the same.
 
 What the test changed:
 
@@ -129,7 +129,7 @@ How it was done: an AI assistant wrote the messages and the answers, and separat
 
 The first row is the fairest number. These are small sets, written with an AI assistant and not collected from real clients.
 
-**Automated tests:** 181 pass. Browser tests also run the main journeys at desktop and phone sizes, with an accessibility scan on each screen. They cover nonsense, very long text, repeated clicks, refreshes in the middle of a preview, two open tabs, damaged saved data, and blocked storage and clipboard.
+**Automated tests:** 188 pass. Browser tests also run the main journeys at desktop and phone sizes, with an accessibility scan on each screen. They cover nonsense, very long text, repeated clicks, refreshes in the middle of a preview, two open tabs, damaged saved data, and blocked storage and clipboard.
 
 ## Limits
 

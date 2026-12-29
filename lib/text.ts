@@ -131,7 +131,7 @@ function cueOf(raw: string, words: (start: number, end: number) => string): Verd
 
 /**
  * Splits one sentence into clauses and decides how firm each is.
- * Every rule here can only make a clause weaker than "requested".
+ * When a rule is unsure, it makes a clause weaker than "requested".
  */
 export function readClauses(raw: string, inherited: Verdict | null = null): Clause[] {
   const reading = read(raw);

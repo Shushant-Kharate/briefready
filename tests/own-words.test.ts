@@ -23,6 +23,11 @@ describe('work the catalogue has no name for', () => {
     expect([...own(text, 'confirmed'), ...own(text, 'excluded')]).toEqual([]);
   });
 
+  it.each(['Actually, add a blog.', 'Yes please, add a blog.', 'Btw, we need a blog.', 'Hmm, one more thing, add a blog.', 'Ji sir, blog laga dijiye.', 'First of all, blog chahiye.'])('does not list how people talk as work: %s', (reply) => {
+    const got = analyze([{ id: 'm1', text: 'Website chahiye.' }, { id: 'm2', text: reply }]).points.filter((p) => p.status === 'confirmed').map((p) => p.statement);
+    expect(got.sort()).toEqual(['Add a blog', 'Build a website']);
+  });
+
   it('is quoted once in the brief and named in the message', () => {
     const p = points('Website chahiye jisme per kg rate dikhe.');
     expect(buildBrief(p, 'text')).toContain('- Include “per kg rate”\n');
