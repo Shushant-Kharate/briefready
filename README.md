@@ -130,7 +130,7 @@ How it was done: an AI assistant wrote the messages and the answers, and separat
 
 The first row is the fairest number. These are small sets, written with an AI assistant and not collected from real clients.
 
-**Usability.** Agents playing a freelancer who isn't technical used the app on a phone-sized screen. The first result was 8.4 screens long with 87 controls and no clear next step. It is now 2.2 screens with 29, split into four steps with one main button each. They also found that a list of pages was cut to one item, that "later" was shown as "no", and that a change of mind was hard to read. All three are fixed. These were AI agents, not people.
+**Usability.** A friend who tried the app said the phone screen was confusing, and that someone who isn't technical wouldn't understand it. AI agents playing such a user then found where people would get stuck. The first result was 8.4 screens long with 87 controls and no clear next step. It is now 2.2 screens with 29, split into four steps with one main button each. The agents also found that a list of pages was cut to one item, that "later" was shown as "no", and that a change of mind was hard to read. All three are fixed. One person is a very small test.
 
 **Automated tests:** 189 pass. Browser tests also run the main journeys at desktop and phone sizes, with an accessibility scan on each screen. They cover nonsense, very long text, repeated clicks, refreshes in the middle of a preview, two open tabs, damaged saved data, and blocked storage and clipboard.
 
@@ -174,6 +174,10 @@ No environment variables are needed. To try Gemini mode, set `GEMINI_API_KEY`. `
 4. **In three months: Marathi.** It shares its script with Hindi, so the reader can be reused. The words and refusals need a native speaker's review.
 5. **Later: shared briefs.** An optional account, so two people can work on one brief. This is the first step that needs a server and a privacy policy, so it comes last.
 
-## AI use
+## My role, and what a real user changed
 
-Claude (Anthropic) wrote most of the code, tests and documents, from plans and decisions by Shushant Kharate. Separate Claude agents wrote and marked the mixed-language test messages. Codex (OpenAI) helped with planning in Round 1. Gemini (Google) is the optional model inside the product.
+I led this project alone. I decided what to build and what to leave out, and chose to add the reply link. I tried the app on my phone, and a friend who sat with me told me the screen was confusing. I agreed, so I had the phone design rebuilt into four short steps with one main button each.
+
+**AI use:** I used Claude (Anthropic) as my coding tool. It wrote most of the code, tests and documents under my direction. Codex (OpenAI) helped with planning in Round 1. Gemini (Google) is an optional model inside the product, off on the live site.
+
+Shushant Kharate
