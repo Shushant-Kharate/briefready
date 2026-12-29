@@ -5,7 +5,6 @@ import type { Message } from './types';
 
 export const SAMPLES = [
   { name: 'Café', text: 'We need a one-page site with our menu and a WhatsApp button. Make it modern. Maybe online ordering later. Can we go live by Friday?' },
-  { name: 'Two vague words', text: 'Build a modern website quickly.' },
   { name: 'Hinglish', text: 'Website chahiye salon ke liye. Gallery chahiye, online ordering abhi nahi. Blog shayad baad mein. Jaldi chahiye.' },
   { name: 'हिंदी', text: 'हमें योगा स्टूडियो के लिए वेबसाइट चाहिए। ऑनलाइन बुकिंग चाहिए, ब्लॉग अभी नहीं। बजट २० हज़ार है।' },
 ];

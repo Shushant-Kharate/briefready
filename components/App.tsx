@@ -8,19 +8,27 @@ import { ClaimsReply, MAX_CHARS, MAX_MESSAGES } from '@/lib/schema';
 import { apply, EMPTY, OLD_STORE, record, restore, run, STORE, undo, type Decision, type Row, type Session } from '@/lib/session';
 import type { Lang, Message, Override, Point, Status } from '@/lib/types';
 import { hasHindi } from '@/lib/words';
-import Conversation from './Conversation';
+import Conversation, { ReplyBox } from './Conversation';
 import History from './History';
-import Output from './Output';
+import { Ask, Brief } from './Output';
 import PointCard from './PointCard';
 import Review from './Review';
 
 const DRAFT = 'briefready-draft';
 
+type Step = 'check' | 'ask' | 'reply' | 'brief';
+const STEPS: { id: Step; tab: string; title: string; lead: string }[] = [
+  { id: 'check', tab: 'Check', title: 'What your client wants', lead: 'Read it once. Tap Edit if something is wrong.' },
+  { id: 'ask', tab: 'Ask', title: 'Ask your client', lead: 'These questions come before you give a price.' },
+  { id: 'reply', tab: 'Reply', title: 'Did your client reply?', lead: 'Paste the reply, and the app will show what it changes.' },
+  { id: 'brief', tab: 'Brief', title: 'Your brief', lead: 'Use this to work out your price.' },
+];
+
 const SECTIONS: { status: Status; title: string; note: string; empty: string }[] = [
-  { status: 'confirmed', title: 'Confirmed', note: 'The client clearly asked for this. You haven’t agreed to a price or date yet.', empty: 'Nothing is clear enough to price yet.' },
-  { status: 'unclear', title: 'Unclear', note: 'Mentioned, but hedged, vague or asked as a question. Kept out of the checklist.', empty: 'Nothing unclear.' },
-  { status: 'missing', title: 'Missing', note: 'Nobody has decided these. They can change the price.', empty: 'Nothing missing from the website checklist.' },
-  { status: 'excluded', title: 'Out of scope', note: 'The client said no to these.', empty: '' },
+  { status: 'confirmed', title: 'Client wants', note: '', empty: 'Nothing is clear enough yet. Ask the client first.' },
+  { status: 'unclear', title: 'Not sure yet', note: 'The client mentioned these but wasn’t definite. Don’t include them in your price yet.', empty: '' },
+  { status: 'excluded', title: 'Not in this version', note: 'The client said no, or said later.', empty: '' },
+  { status: 'missing', title: 'Still to ask', note: 'The client hasn’t said. The answers can change your price.', empty: '' },
 ];
 
 const short = (s: string) => (s.length > 60 ? `${s.slice(0, 57)}…` : s);
@@ -50,6 +58,7 @@ export default function App() {
   const [aiState, setAiState] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle');
   const [selected, setSelected] = useState<string | null>(null);
   const [adding, setAdding] = useState('');
+  const [step, setStep] = useState<Step>('check');
   const ai = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -57,11 +66,14 @@ export default function App() {
     try {
       const saved = restore(localStorage.getItem(STORE)) ?? restore(localStorage.getItem(OLD_STORE));
       if (saved) setSession(saved);
+      const at = STEPS.find((s) => s.id === sessionStorage.getItem('briefready-step'));
+      if (saved && at) setStep(at.id);
       const typed = JSON.parse(localStorage.getItem(DRAFT) ?? 'null');
       if (typeof typed?.request === 'string') setDraft(typed.request);
       if (typeof typed?.reply === 'string' && saved) {
         setReply(typed.reply);
         setReviewing(typed.reviewing === true && !!typed.reply.trim());
+        if (typed.reply.trim()) setStep('reply');
       }
     } catch {
       /* Storage is blocked or damaged. Start fresh. */
@@ -87,6 +99,10 @@ export default function App() {
   }, [draft, reply, reviewing, ready, elsewhere]);
 
   const { points, sentences, unread } = useMemo(() => run(session), [session]);
+  // When online payment itself is refused, "customers pay online" says the same thing twice.
+  const shown = points.filter((p) => !(p.key === 'payment' && p.status === 'excluded' && points.some((q) => q.key === 'checkout' && q.status === 'excluded')));
+  const clashes = shown.filter((p) => p.tag === 'Conflict');
+  const deciding = shown.filter((p) => p.status === 'unclear' && p.tag !== 'Conflict' && (p.category === 'date' || p.category === 'budget'));
   const loose = unread.filter((u) => !session.dismissed.includes(u.id));
   const started = session.messages.length > 0;
   const removed = Object.values(session.overrides).filter((o) => o.removed).length;
@@ -126,7 +142,37 @@ export default function App() {
     }
   }
 
-  function open(next: Session) {
+  // Coming back from WhatsApp can reload the page. Stay on the same step.
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      if (session.messages.length) sessionStorage.setItem('briefready-step', step);
+      else sessionStorage.removeItem('briefready-step');
+    } catch {
+      /* It opens on the first step instead. */
+    }
+  }, [step, ready, session.messages.length]);
+
+  function showHistory() {
+    go('brief');
+    setTimeout(() => {
+      const log = document.querySelector<HTMLDetailsElement>('details.log');
+      if (log) log.open = true;
+      log?.scrollIntoView({ block: 'start' });
+    }, 60);
+  }
+
+  function go(next: Step) {
+    setStep(next);
+    setNotice('');
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0 });
+      heading.current?.focus({ preventScroll: true });
+    });
+  }
+
+  function open(next: Session, at: Step = 'check') {
+    setStep(at);
     setSession(next);
     setPast([]);
     setDraft('');
@@ -164,7 +210,9 @@ export default function App() {
     setReply('');
     setReviewing(false);
     const n = next.history[next.history.length - 1].changes.length;
-    setNotice(`Reply added. ${n ? `${n} ${n === 1 ? 'point' : 'points'} changed.` : 'No points changed.'}`);
+    setStep('check');
+    setNotice(`Reply added. ${n ? `${n} ${n === 1 ? 'thing' : 'things'} changed.` : 'Nothing changed.'}`);
+    window.scrollTo({ top: 0 });
     if (session.useAi) void askAi(next.messages);
     requestAnimationFrame(() => heading.current?.focus());
   }
@@ -180,7 +228,7 @@ export default function App() {
     const decides = patch.chosen !== undefined || patch.agreed || patch.status !== undefined || patch.removed;
     const seen = decides || !old ? point.evidence.length : old.seen;
     const label = patch.chosen ? `You chose “${short(point.conflict?.find((e) => `${e.quote.messageId}:${e.quote.start}-${e.quote.end}` === patch.chosen)?.clause ?? point.statement)}”`
-      : patch.agreed ? `You accepted ${point.category === 'date' ? 'the date' : 'the amount'}: ${short(point.evidence[point.evidence.length - 1]?.statement ?? point.statement)}`
+      : patch.agreed ? `You agreed to ${point.category === 'date' ? 'the date' : 'the amount'}: ${short(point.evidence[point.evidence.length - 1]?.statement ?? point.statement)}`
       : patch.removed ? `You removed “${short(point.statement)}”`
       : patch.status ? `You moved “${short(point.statement)}” to ${standing({ ...point, status: patch.status, tag: 'Requested' }).toLowerCase()}`
       : `You edited “${short(point.statement)}”`;
@@ -205,7 +253,8 @@ export default function App() {
   }
 
   function select(key: string) {
-    setSelected(key);
+    setSelected(null);
+    requestAnimationFrame(() => setSelected(key));
     requestAnimationFrame(() => {
       const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
       document.getElementById(`point-${key}`)?.scrollIntoView({ block: 'nearest', behavior });
@@ -216,24 +265,61 @@ export default function App() {
   const over = draft.length > MAX_CHARS;
   const nextExample = session.messages[0]?.text === SAMPLES[0].text ? REPLIES[session.messages.length - 1] : undefined;
 
+  const now = STEPS.find((s) => s.id === step)!;
+  const card = (p: Point) => (
+    <PointCard key={p.key} point={p} selected={selected === p.key} touched={!!session.overrides[p.key]}
+      since={estimate ? sinceEstimate(p, estimate.points) : undefined}
+      onChange={(patch) => change(p, patch)} onReset={() => reset(p)} />
+  );
+  const looseList = loose.length > 0 && (
+    <section key="loose" className="list loose" aria-labelledby="h-loose">
+      <h2 id="h-loose">We couldn’t place this <span className="count">{loose.length}</span></h2>
+      <p className="small">Read these words yourself, so nothing is missed.</p>
+      <ul>
+        {loose.map((u) => (
+          <li key={u.id}>
+            <q>{u.text}</q>
+            <div className="actions">
+              <button aria-label={`Client wants this: ${u.text}`} onClick={() => addPoint(u.text, 'confirmed', u.id)}>Client wants this</button>
+              <button aria-label={`Not sure: ${u.text}`} onClick={() => addPoint(u.text, 'unclear', u.id)}>Not sure</button>
+              <button aria-label={`Ignore: ${u.text}`} onClick={() => { setPast((p) => [...p.slice(-19), session]); setSession({ ...session, dismissed: [...session.dismissed, u.id] }); }}>Ignore</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+  const clashList = clashes.length > 0 && (
+    <section className="list clashes" aria-labelledby="h-clashes">
+      <h2 id="h-clashes">Your client changed their mind <span className="count">{clashes.length}</span></h2>
+      <ul>{clashes.map(card)}</ul>
+    </section>
+  );
+  const decideList = deciding.length > 0 && (
+    <section key="decide" className="list decide" aria-labelledby="h-decide">
+      <h2 id="h-decide">You decide <span className="count">{deciding.length}</span></h2>
+      <p className="small">The client asked for this. You haven’t agreed to it yet.</p>
+      <ul>{deciding.map(card)}</ul>
+    </section>
+  );
+
   return (
     <>
       <header className="top">
         <a className="brand" href="/">BriefReady</a>
         <nav aria-label="Pages">
-          <a href="/results">Results and limits</a>
-          {started && <button className="quiet" onClick={clear}>Clear and start over</button>}
+          {started ? <button className="quiet" onClick={clear}>Start over</button> : <a href="/results">Results and limits</a>}
         </nav>
       </header>
       {elsewhere && (
         <p className="banner" role="alert">This brief was changed in another tab, so nothing here is being saved. <button onClick={() => window.location.reload()}>Load the newer version</button></p>
       )}
-      {unsaved && <p className="banner" role="alert">Your browser isn’t letting this page save. Copy the brief before you close it.</p>}
+      {unsaved && <p className="banner" role="alert">Your browser isn’t letting this page save. Copy your brief before you close it.</p>}
 
       {!started ? (
         <main className="start">
-          <h1>What can I safely put in the estimate?</h1>
-          <p className="lede">Paste a client’s website request, in English, Hindi or both. See what they asked for, what’s vague and what nobody has decided. Then track every change they make.</p>
+          <h1>Know what to ask before you give a price</h1>
+          <p className="lede">Paste your client’s message about a website, in English, Hindi or both. See what they really want, and get the questions to send back.</p>
           <form onSubmit={(e) => { e.preventDefault(); start(); }}>
             <label htmlFor="request">Client’s message</label>
             <textarea id="request" rows={7} value={draft} aria-invalid={over} aria-describedby="request-size" onChange={(e) => { setDraft(e.target.value); setOdd(false); }} placeholder="Paste the message from WhatsApp or email" />
@@ -254,106 +340,107 @@ export default function App() {
           </form>
           <div className="samples">
             <span>Try an example:</span>
-            {SAMPLES.map((s) => <button key={s.name} className="quiet" onClick={() => { setDraft(s.text); setOdd(false); }}>{s.name}</button>)}
+            {SAMPLES.map((s) => <button key={s.name} onClick={() => { setDraft(s.text); setOdd(false); }}>{s.name}</button>)}
           </div>
-          <p>Or <button className="quiet" onClick={() => open(example())}>open a finished conversation</button> with replies, an estimate and two changes of mind.</p>
-          <p className="small">The message stays in this browser{aiAvailable ? ' unless you turn on Gemini' : ''}. Nothing is ever sent to your client.</p>
+          <p>Or <button className="quiet" onClick={() => open(example(), 'brief')}>open a finished conversation</button> to see how changes are tracked.</p>
+          <p className="small">The message stays in this browser{aiAvailable ? ' unless you turn on Gemini' : ''}. Nothing goes to your client until you send it.</p>
         </main>
       ) : (
         <main className="review">
-          <div className="title">
-            <h1 ref={heading} tabIndex={-1}>{session.messages.length > 1 ? 'Where the brief stands' : 'Sorted request'}</h1>
-            <nav className="jump" aria-label="Parts of this page" hidden={reviewing}>
-              <a href="#points">Points</a><a href="#outputs">Message and brief</a><a href="#changes">What changed</a>
-            </nav>
-          </div>
-          <div className="status" hidden={reviewing}>
-            <p role="status">{notice}</p>
-            {past.length > 0 && !reviewing && <button className="quiet" onClick={goBack}>Undo last change</button>}
-          </div>
-
-          {reviewing && reply.trim() && (
+          {reviewing && reply.trim() ? (
             <Review key={reply} session={session} text={reply.trim()} asked={asked} copied={!!session.asked}
               onApply={applyReply} onCancel={() => { setReviewing(false); requestAnimationFrame(() => document.getElementById('reply')?.focus()); }} />
+          ) : (
+            <nav className="tabs" aria-label="Steps">
+              {STEPS.map((s, i) => (
+                <button key={s.id} aria-current={step === s.id ? 'step' : undefined} onClick={() => go(s.id)}><span aria-hidden="true">{i + 1}</span>{s.tab}</button>
+              ))}
+            </nav>
           )}
 
-          <div className="columns" hidden={reviewing}>
-            <Conversation
-              messages={session.messages}
-              points={points}
-              selected={selected}
-              onSelect={select}
-              reply={reply}
-              setReply={setReply}
-              onReview={session.messages.length < MAX_MESSAGES ? () => { setNotice(''); setReviewing(true); window.scrollTo({ top: 0 }); } : undefined}
-              onRestore={(m) => commit({ ...session, messages: session.messages.map((x) => (x.id === m.id ? { ...x, skip: undefined } : x)) }, 'edit', 'You brought back rejected changes')}
-              sample={nextExample}
-            />
-            <div className="lists" id="points">
+          <div hidden={reviewing}>
+            <h1 ref={heading} tabIndex={-1}>{now.title}</h1>
+            <p className="lede">{now.lead}</p>
+            <div className="status">
+              <p role="status">{notice}</p>
+              {notice.startsWith('Reply added') && <button className="quiet" onClick={showHistory}>See the history</button>}
+              {past.length > 0 && <button className="quiet" onClick={goBack}>Undo last change</button>}
+            </div>
+          </div>
+
+          <div className="panel columns" hidden={reviewing || step !== 'check'}>
+            <Conversation messages={session.messages} points={shown} selected={selected} onSelect={select}
+              onRestore={(m) => commit({ ...session, messages: session.messages.map((x) => (x.id === m.id ? { ...x, skip: undefined } : x)) }, 'edit', 'You brought back skipped changes')} />
+            <div className="lists">
               <p className="ai" role="status">
                 {aiState === 'busy' && 'Gemini is looking for work the rules missed…'}
                 {aiState === 'done' && `Gemini checked. ${points.filter((p) => p.source === 'ai').length} extra ${points.filter((p) => p.source === 'ai').length === 1 ? 'point' : 'points'} passed the check against the client’s words.`}
                 {aiState === 'failed' && 'Gemini didn’t answer. These results come from the built-in rules.'}
               </p>
-              {loose.length > 0 && (
-                <section className="list loose" aria-labelledby="h-loose">
-                  <h2 id="h-loose">Not sorted <span className="count">{loose.length}</span></h2>
-                  <p className="small">No rule matched these words. Place them yourself so nothing gets lost. They’re also listed in the brief.</p>
-                  <ul>
-                    {loose.map((u) => (
-                      <li key={u.id}>
-                        <q>{u.text}</q>
-                        <div className="actions">
-                          <button aria-label={`Add to Confirmed: ${u.text}`} onClick={() => addPoint(u.text, 'confirmed', u.id)}>Confirmed</button>
-                          <button aria-label={`Add to Unclear: ${u.text}`} onClick={() => addPoint(u.text, 'unclear', u.id)}>Unclear</button>
-                          <button className="quiet" aria-label={`Doesn’t matter: ${u.text}`} onClick={() => { setPast((p) => [...p.slice(-19), session]); setSession({ ...session, dismissed: [...session.dismissed, u.id] }); }}>Doesn’t matter</button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-              {SECTIONS.map(({ status, title, note, empty }) => {
-                const items = points.filter((p) => p.status === status);
+              {clashList}
+              {SECTIONS.map(({ status, title: name, note, empty }) => {
+                const items = shown.filter((p) => p.status === status && !deciding.includes(p) && !clashes.includes(p));
                 if (!items.length && !empty) return null;
+                const cards = <ul>{items.map(card)}</ul>;
+                if (status === 'missing') {
+                  return (
+                    <section key={status} className="list missing" aria-labelledby="h-missing">
+                      <details>
+                        <summary><h2 id="h-missing">{name} <span className="count">{items.length}</span></h2></summary>
+                        <p className="small">{note}</p>
+                        {cards}
+                      </details>
+                    </section>
+                  );
+                }
                 return (
                   <section key={status} className={`list ${status}`} aria-labelledby={`h-${status}`}>
-                    <h2 id={`h-${status}`}>{title} <span className="count">{items.length}</span></h2>
-                    <p className="small">{items.length ? note : empty}</p>
-                    <ul>
-                      {items.map((p) => (
-                        <PointCard key={p.key} point={p} selected={selected === p.key} touched={!!session.overrides[p.key]}
-                          since={estimate ? sinceEstimate(p, estimate.points) : undefined}
-                          onSelect={() => setSelected(p.key)} onChange={(patch) => change(p, patch)} onReset={() => reset(p)} />
-                      ))}
-                    </ul>
+                    <h2 id={`h-${status}`}>{name} <span className="count">{items.length}</span></h2>
+                    {(items.length ? note : empty) && <p className="small">{items.length ? note : empty}</p>}
+                    {cards}
                     {status === 'confirmed' && (
-                      <form className="add" onSubmit={(e) => { e.preventDefault(); addPoint(adding, 'confirmed'); setAdding(''); }}>
-                        <label htmlFor="add" className="sr">Add your own point</label>
-                        <input id="add" value={adding} maxLength={200} onChange={(e) => setAdding(e.target.value)} placeholder="Add your own point" />
-                        <button disabled={!adding.trim()}>Add</button>
-                      </form>
+                      <details className="extra">
+                        <summary>Add something yourself</summary>
+                        <form className="add" onSubmit={(e) => { e.preventDefault(); addPoint(adding, 'confirmed'); setAdding(''); }}>
+                          <label htmlFor="add" className="sr">Add your own point</label>
+                          <input id="add" value={adding} maxLength={200} onChange={(e) => setAdding(e.target.value)} placeholder="For example, two rounds of changes" />
+                          <button disabled={!adding.trim()}>Add</button>
+                        </form>
+                      </details>
                     )}
                   </section>
                 );
-              })}
+              }).flatMap((section, i) => (i === 0 ? [section, looseList, decideList] : [section]))}
               {removed > 0 && <button className="quiet" onClick={bringBack}>Restore {removed} removed {removed === 1 ? 'point' : 'points'}</button>}
+            </div>
+            <div className="next">
+              {all.length > 0 && session.messages.length === 1 ? <button className="primary" onClick={() => go('ask')}>Next: ask the client</button> : <button className="primary" onClick={() => go('brief')}>Next: see your brief</button>}
             </div>
           </div>
 
-          <div hidden={reviewing}>
-            <Output
+          <div className="panel" hidden={reviewing || step !== 'ask'}>
+            <Ask
               key={session.messages[0].text}
-              points={points} unread={loose.map((u) => u.text)} all={all} picked={picked} lang={session.lang}
+              points={shown} all={all} picked={picked} lang={session.lang} sent={!!session.asked}
               onPick={(key, on) => setSession((s) => ({ ...s, picks: { ...s.picks, [key]: on } }))}
               onLang={(lang: Lang) => setSession((s) => ({ ...s, lang }))}
               onCopied={() => setSession((s) => ({ ...s, asked: askedFrom(points, picked, s.lang) }))}
             />
-            <History history={session.history} estimate={session.estimate} lang={session.lang} onEstimate={() => commit(session, 'estimate', 'Estimate sent', 'Estimate marked. New changes will be listed against it.')} />
+            {session.asked && <div className="next"><button className="primary" onClick={() => go('reply')}>Next: add the client’s reply</button></div>}
+          </div>
+
+          <div className="panel" hidden={reviewing || step !== 'reply'}>
+            <ReplyBox messages={session.messages} reply={reply} setReply={setReply} sample={nextExample}
+              onReview={session.messages.length < MAX_MESSAGES ? () => { setNotice(''); setReviewing(true); window.scrollTo({ top: 0 }); } : undefined} />
+          </div>
+
+          <div className="panel" hidden={reviewing || step !== 'brief'}>
+            <Brief key={session.messages[0].text} points={shown} unread={loose.map((u) => u.text)} />
+            <History history={session.history} estimate={session.estimate} lang={session.lang} onEstimate={() => commit(session, 'estimate', 'Price sent', 'Saved. New changes will be listed below.')} />
           </div>
         </main>
       )}
-      <footer className="small">Drafts only. Check every point before you quote. <a href="https://github.com/Shushant-Kharate/briefready">How it works</a></footer>
+      <footer className="small">The app can make mistakes, so read your client’s message too. {started && <><a href="/results">Results and limits</a>{' · '}</>}<a href="https://github.com/Shushant-Kharate/briefready">How it works</a></footer>
     </>
   );
 }

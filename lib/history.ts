@@ -56,8 +56,9 @@ export function standing(p?: Snap): string {
   if (p.tag === 'Conflict') return 'Two different answers';
   if (p.tag === 'Agreed') return 'Agreed';
   if (p.tag === 'Client says fixed') return 'Client says fixed';
-  if (p.tag === 'Client asks') return 'Asked for, not accepted';
-  return { confirmed: 'Confirmed', unclear: 'Unclear', missing: 'Not decided', excluded: 'Out of scope' }[p.status];
+  if (p.tag === 'Client to provide' && p.status === 'confirmed') return 'Client will do this';
+  if (p.tag === 'Client asks') return 'Asked for, not agreed yet';
+  return { confirmed: 'Client wants this', unclear: 'Not sure yet', missing: 'Still to ask', excluded: 'Not in this version' }[p.status];
 }
 
 export type Trail = { key: string; statement: string; steps: { at?: string; label: string; now: string; words?: string }[] };

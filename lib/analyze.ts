@@ -234,7 +234,7 @@ export { quoteId };
 /** Confirmed work needs only the words that name it. Anything else needs the wording around it. */
 export function shownQuote(p: Point): string | undefined {
   const last = p.evidence[p.evidence.length - 1];
-  return last && (p.status === 'confirmed' && p.category !== 'date' ? last.quote.text : last.clause);
+  return last && (p.status === 'confirmed' && p.category !== 'date' && p.category !== 'dependency' ? last.quote.text : last.clause);
 }
 
 /** The same words, with the question added when a bare "yes" would mean nothing on its own. */
@@ -304,8 +304,10 @@ function settle(group: Group, override?: Override): Point {
       ...base, statement: category === 'date' ? `Launch date: ${a.statement} or ${b.statement}?` : category === 'budget' ? `Budget: ${a.statement} or ${b.statement}?` : b.statement,
       status: 'unclear', tag: 'Conflict', conflict,
       reason: 'The client has said two different things. Choose which one stands.',
-      question: `Earlier you said “${a.clause}”. Has that changed? I want to be sure about ${topic}.`,
-      questionHi: `Pehle aapne kaha tha “${a.clause}”. Kya ab yeh badal gaya hai? ${topicHi.charAt(0).toUpperCase() + topicHi.slice(1)} pakka karna hai.`,
+      question: a.answers && firm(a) && category === 'feature' ? `Earlier you told me to ${a.firmness === 'excluded' ? 'leave out' : 'include'} ${topic}. Has that changed?`
+        : `Earlier you said “${a.clause}”. Has that changed? I want to be sure about ${topic}.`,
+      questionHi: a.answers && firm(a) && category === 'feature' ? `Pehle aapne kaha tha ki ${topicHi} ${a.firmness === 'excluded' ? 'is version mein nahi chahiye' : 'chahiye'}. Kya ab yeh badal gaya hai?`
+        : `Pehle aapne kaha tha “${a.clause}”. Kya ab yeh badal gaya hai? ${topicHi.charAt(0).toUpperCase() + topicHi.slice(1)} pakka karna hai.`,
       yes: 'later', no: 'earlier',
       effect: featureOf(key)?.effect ?? 'Changes what you are pricing.',
       priority: category === 'date' ? 20 : 10,

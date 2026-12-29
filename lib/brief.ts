@@ -1,5 +1,6 @@
 import { nounHi, nounOf, spoken } from './analyze';
 import { isOwn } from './own-words';
+import { title } from './plain';
 import type { Asked, Lang, Point } from './types';
 
 export type Question = { key: string; text: string; effect: string; priority: number };
@@ -48,7 +49,7 @@ export function buildMessage(points: Point[], picked: string[], lang: Lang = 'en
   const hi = lang === 'hi';
   const work = points.filter((p) => p.status === 'confirmed' && p.category === 'feature');
   const site = work.find((p) => p.key === 'site');
-  const name = (p: Point) => (p.edited || p.added ? p.statement.charAt(0).toLowerCase() + p.statement.slice(1) : hi ? nounHi(p.key, p.statement) : nounOf(p.key, p.statement));
+  const name = (p: Point) => ((p.edited && !p.evidence.some((e) => e.statement === p.statement)) || p.added ? p.statement.charAt(0).toLowerCase() + p.statement.slice(1) : hi ? nounHi(p.key, p.statement) : nounOf(p.key, p.statement));
   const rest = work.filter((p) => p.key !== 'site').map(name);
   const base = !site ? '' : hi
     ? HI_PAGES[site.statement] ?? site.statement.replace(/^Build (?:an? )?/, '')
@@ -86,8 +87,8 @@ export function buildBrief(points: Point[], format: 'text' | 'markdown', unread:
   const out = points.filter((p) => p.status === 'excluded');
   const open = points.filter((p) => p.status === 'unclear' || p.status === 'missing');
   const lines: string[] = [md ? '# Draft project brief' : '*Draft project brief*', ''];
-  lines.push(h('Scope supported by the request'));
-  if (work.length) work.forEach((p) => lines.push(`- ${md ? '[ ] ' : ''}${p.statement}${quote(p)}`));
+  lines.push(h('Client wants'));
+  if (work.length) work.forEach((p) => lines.push(`- ${md ? '[ ] ' : ''}${title(p.statement)}${quote(p)}`));
   else lines.push('- To be confirmed');
   if (agreed.length) {
     lines.push('', h('Agreed'));
@@ -98,14 +99,14 @@ export function buildBrief(points: Point[], format: 'text' | 'markdown', unread:
     provides.forEach((p) => lines.push(`- ${p.statement}${quote(p)}`));
   }
   if (out.length) {
-    lines.push('', h('Out of scope'));
-    out.forEach((p) => lines.push(`- ${p.statement}${quote(p)}`));
+    lines.push('', h('Not in this version'));
+    out.forEach((p) => lines.push(`- ${title(p.statement)}${quote(p)}`));
   }
-  lines.push('', h('Open decisions that could change the estimate'));
-  if (open.length) open.forEach((p) => lines.push(p.status === 'missing' ? `- ${p.statement}: To be confirmed` : `- ${p.statement}${quote(p)}`));
+  lines.push('', h('Still to decide, and it can change the price'));
+  if (open.length) open.forEach((p) => lines.push(p.status === 'missing' ? `- ${p.statement}: To be confirmed` : `- ${title(p.statement)}${/You have not accepted this yet/.test(p.statement) ? ', not agreed yet' : p.tag === 'Conflict' ? ', the client has said both yes and no' : ''}${quote(p)}`));
   else lines.push('- None');
   if (unread.length) {
-    lines.push('', h('Client also said (not sorted yet)'));
+    lines.push('', h('The client also said'));
     unread.forEach((u) => lines.push(`- “${u}”`));
   }
   return lines.join('\n');

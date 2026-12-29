@@ -157,3 +157,12 @@ describe('requests the Round 2 version missed or misread', () => {
   });
   it('finds nothing in nonsense', () => expect(analyze([{ id: 'm1', text: 'asdf qwer zxcv' }]).points).toEqual([]));
 });
+
+it('keeps the whole list when the client names the pages', () => {
+  const text = 'Home, timing, fees, trainers, contact';
+  const { points } = analyze([
+    { id: 'm1', text: 'Gym ke liye website chahiye.' },
+    { id: 'm2', text, answers: [{ key: 'pages', text: 'Which pages do you need?', category: 'decision', statement: 'Pages', start: 0, end: text.length }] },
+  ]);
+  expect(points.find((p) => p.key === 'pages')).toMatchObject({ status: 'confirmed', statement: `Pages: ${text}` });
+});

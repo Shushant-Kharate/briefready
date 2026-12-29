@@ -28,13 +28,18 @@ async function fits(page, where) {
   assert.ok(over <= 0, `${where} is ${over}px too wide`);
 }
 
+/** The four steps: Check, Ask, Reply, Brief. */
+const go = (page, step) => page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: step }).click();
+const openPoint = async (page, key) => { const line = point(page, key).locator('.line'); if ((await line.getAttribute('aria-expanded')) === 'false') await line.click(); };
+
 async function reply(page, text, choose) {
-  if (text) await page.getByLabel('Client replied?').fill(text);
+  await go(page, 'Reply');
+  if (text) await page.getByRole('textbox', { name: 'Client’s reply' }).fill(text);
   else await page.getByRole('button', { name: 'Use the example reply' }).click();
-  await page.getByRole('button', { name: 'Preview changes' }).click();
-  await page.getByRole('heading', { name: 'Review what this reply changes' }).waitFor();
+  await page.getByRole('button', { name: 'See what changes' }).click();
+  await page.getByRole('heading', { name: 'Here’s what will change' }).waitFor();
   if (choose) await choose();
-  await page.getByRole('button', { name: /^(Apply \d+ changes?|Add reply without changes)$/ }).click();
+  await page.getByRole('button', { name: /^(Yes, make .*|Add the reply (without changes|and decide later))$/ }).click();
 }
 const row = (page, key) => page.locator(`.changes > li[data-key="${key}"]`);
 
@@ -49,23 +54,33 @@ async function journey(name, options) {
   await page.getByRole('button', { name: 'Café' }).click();
   await page.getByRole('button', { name: 'Sort this request' }).click();
   assert.equal(await list(page, 'confirmed').locator('.point').count(), 3);
-  assert.match(await point(page, 'deadline').innerText(), /You have not accepted this yet/);
+  assert.match(await list(page, 'decide').innerText(), /You haven’t agreed to it yet[\s\S]*Client wants Friday/);
+  const size = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+  assert.ok(size < 3, `${name}: the first result is ${size.toFixed(1)} screens long`);
   await fits(page, `${name} review`);
   await accessible(page, `${name} review`);
   await shot('sorted');
 
   // Five answers in one short message, accepted without retyping.
-  await page.locator('section.output').first().getByRole('button', { name: 'Copy' }).click();
-  await page.getByLabel('Client replied?').fill('1 yes, 2 no, 3 PDF, 4 I will send them Thursday, 5 zomato.com');
-  await page.getByRole('button', { name: 'Preview changes' }).click();
+  await page.getByRole('button', { name: 'Next: ask the client' }).click();
+  await fits(page, `${name} ask`);
+  await accessible(page, `${name} ask`);
+  await shot('ask');
+  const sent = new URL(await page.getByRole('link', { name: 'Send on WhatsApp' }).getAttribute('href')).searchParams.get('text');
+  assert.match(sent, /Before I give you a price[\s\S]*tap your answers here:\nhttps?:\/\/\S+\/reply#/);
+  await page.getByRole('button', { name: 'Copy message' }).click();
+  await page.getByRole('button', { name: 'Next: add the client’s reply' }).click();
+  await accessible(page, `${name} reply`);
+  await page.getByRole('textbox', { name: 'Client’s reply' }).fill('1 yes, 2 no, 3 PDF, 4 I will send them Thursday, 5 zomato.com');
+  await page.getByRole('button', { name: 'See what changes' }).click();
   assert.equal(await page.locator('.changes > li').count(), 5);
-  assert.match(await row(page, 'ordering').innerText(), /Unclear[\s\S]*Out of scope[\s\S]*You asked: Can I leave online ordering[\s\S]*yes/);
+  assert.match(await row(page, 'ordering').innerText(), /Not sure yet[\s\S]*Not in this version[\s\S]*You asked: Can I leave online ordering[\s\S]*yes/);
   await fits(page, `${name} preview`);
   await accessible(page, `${name} preview`);
   await shot('preview');
   await page.reload();
   assert.equal(await page.locator('.changes > li').count(), 5, 'the preview survives a refresh');
-  const applyButton = page.getByRole('button', { name: 'Apply 5 changes' });
+  const applyButton = page.getByRole('button', { name: 'Yes, make these 5 changes' });
   await applyButton.dblclick();
   assert.equal(await page.locator('.bubble').count(), 2, 'a double click adds one reply');
   assert.match(await point(page, 'menu-format').innerText(), /Link to the supplied PDF/);
@@ -73,37 +88,43 @@ async function journey(name, options) {
   assert.match(await point(page, 'design').innerText(), /zomato\.com/);
 
   // The client changes their mind twice after the estimate.
-  await page.getByRole('button', { name: 'Mark this version as the estimate' }).click();
+  await go(page, 'Brief');
+  await page.getByRole('button', { name: 'I sent my price' }).click();
   await reply(page, '', async () => {
-    assert.match(await row(page, 'ordering').innerText(), /Two different answers/);
+    assert.match(await row(page, 'ordering').innerText(), /Earlier: leave it out of this version\. Now: include it\. Which is right\?/);
     await row(page, 'ordering').getByRole('button', { name: /Use the new answer/ }).click();
   });
-  assert.match(await point(page, 'ordering').innerText(), /Changed since the estimate/);
-  assert.match(await point(page, 'blog').innerText(), /New since the estimate/);
+  assert.match(await point(page, 'ordering').innerText(), /Changed since your price/);
+  assert.match(await point(page, 'blog').innerText(), /New since your price/);
   await reply(page, '');
-  assert.match(await point(page, 'ordering').innerText(), /Conflict/);
-  assert.doesNotMatch((await page.locator('#brief').inputValue()).split('*Out of scope*')[0].split('*Open decisions')[0], /orders on the site/i);
+  assert.match(await point(page, 'ordering').innerText(), /two different things/);
+  assert.doesNotMatch((await page.locator('#brief').inputValue()).split('*Not in this version*')[0].split('*Still to decide')[0], /orders on the site/i);
   await fits(page, `${name} conflict`);
   await accessible(page, `${name} conflict`);
   await shot('conflict');
   await point(page, 'ordering').getByRole('button', { name: /^Use this/ }).last().click();
   assert.match(await list(page, 'excluded').innerText(), /Take orders on the site/);
+  await go(page, 'Brief');
   const note = await page.locator('#note').inputValue();
   assert.match(note, /Added\*\n- Add a blog \(you said: “Blog”\)/);
   assert.match(await page.locator('.trails').innerText(), /from day one|place orders/);
   assert.match(await page.locator('.trails').innerText(), /Online ordering rehne do/);
-  await point(page, 'deadline').getByRole('button', { name: 'I accept this date' }).click();
+  await go(page, 'Check');
+  await point(page, 'deadline').getByRole('button', { name: 'I agree to this date' }).click();
   assert.match(await page.locator('#brief').inputValue(), /\*Agreed\*\n- Go live: Friday/);
   await page.getByRole('button', { name: 'Undo last change' }).click();
   assert.doesNotMatch(await page.locator('#brief').inputValue(), /\*Agreed\*/);
-  assert.match(await page.locator('.log').innerText(), /Undid: You accepted the date/);
+  await go(page, 'Brief');
+  await page.getByText(/^Full history/).click();
+  assert.match(await page.locator('.log').innerText(), /Undid: You agreed to the date/);
   await fits(page, `${name} history`);
   await accessible(page, `${name} history`);
   await shot('history');
 
   await page.reload();
-  assert.match(await point(page, 'blog').innerText(), /New since the estimate/);
+  assert.match(await point(page, 'blog').innerText(), /New since your price/);
   assert.equal(await page.locator('.log > ol > li').count(), 8);
+  assert.equal(await page.getByRole('heading', { name: 'Your brief' }).count(), 1, 'a refresh stays on the same step');
   assert.deepEqual(errors, []);
   await context.close();
   console.log(`${name}: five short answers, preview, estimate, two changes of mind, note, undo and reload OK`);
@@ -130,32 +151,39 @@ async function rough() {
   assert.match(await list(page, 'confirmed').innerText(), /photo gallery/);
 
   // Typed text survives a refresh, and a repeated reply is pointed out.
-  await page.getByLabel('Client replied?').fill('Also add a blog.');
+  await go(page, 'Reply');
+  await page.getByRole('textbox', { name: 'Client’s reply' }).fill('Also add a blog.');
   await page.waitForTimeout(50);
   await page.reload();
-  assert.equal(await page.getByLabel('Client replied?').inputValue(), 'Also add a blog.');
+  assert.equal(await page.getByRole('textbox', { name: 'Client’s reply' }).inputValue(), 'Also add a blog.');
   await reply(page, 'Also add a blog.');
-  await page.getByLabel('Client replied?').fill('Also add a blog.');
+  await go(page, 'Reply');
+  await page.getByRole('textbox', { name: 'Client’s reply' }).fill('Also add a blog.');
   await page.getByText('already added a message with exactly these words').waitFor();
-  await page.getByLabel('Client replied?').fill('ok thanks');
-  await page.getByRole('button', { name: 'Preview changes' }).click();
+  await page.getByRole('textbox', { name: 'Client’s reply' }).fill('ok thanks');
+  await page.getByRole('button', { name: 'See what changes' }).click();
   await page.getByText('This reply doesn’t change any point').waitFor();
-  await page.getByRole('button', { name: 'Back to editing the reply' }).click();
-  assert.equal(await page.getByLabel('Client replied?').inputValue(), 'ok thanks');
+  await page.getByRole('button', { name: 'Go back' }).click();
+  assert.equal(await page.getByRole('textbox', { name: 'Client’s reply' }).inputValue(), 'ok thanks');
 
   // A second tab changes the brief. The first one must not write over it.
   const other = await context.newPage();
   await other.goto(url);
+  await go(other, 'Check');
+  await other.getByText('Add something yourself').click();
   await other.getByLabel('Add your own point').fill('From the other tab');
   await other.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByText('changed in another tab').waitFor();
   await page.getByRole('button', { name: 'Load the newer version' }).click();
+  await go(page, 'Check');
   await page.getByText('From the other tab').first().waitFor();
   await other.close();
 
   // Saved work from the Round 2 version, and damaged data.
   await page.evaluate(() => { localStorage.clear(); localStorage.setItem('briefready-session-v1', JSON.stringify({ messages: [{ id: 'm1', text: 'Need a website with a gallery.' }, { id: 'm2', text: 'No gallery.' }], overrides: {}, added: [], ai: [], useAi: false })); });
   await page.reload();
+  await go(page, 'Brief');
+  await page.getByText(/^Full history/).click();
   assert.match(await page.locator('.log').innerText(), /Date not recorded/);
   await page.evaluate(() => { localStorage.setItem('briefready-session-v2', '{"messages":[{"id":3}]}'); });
   await page.reload();
@@ -173,8 +201,9 @@ async function rough() {
   await blocked.page.getByRole('button', { name: 'Café' }).click();
   await blocked.page.getByRole('button', { name: 'Sort this request' }).click();
   await blocked.page.getByText('isn’t letting this page save').waitFor();
-  await blocked.page.locator('section.output').first().getByRole('button', { name: 'Copy' }).click();
-  await blocked.page.getByText('press Ctrl+C').waitFor();
+  await go(blocked.page, 'Ask');
+  await blocked.page.getByRole('button', { name: 'Copy message' }).click();
+  await blocked.page.getByText('Copying is blocked here').waitFor();
   assert.deepEqual(blocked.errors, []);
   await blocked.context.close();
   console.log('Nonsense, long text, repeats, refresh, two tabs, old and damaged saves, blocked storage OK');
@@ -188,9 +217,11 @@ async function replyLink() {
   await page.goto(url);
   await page.getByRole('button', { name: 'Café' }).click();
   await page.getByRole('button', { name: 'Sort this request' }).click();
-  await page.getByRole('button', { name: 'Copy reply link' }).click();
-  await page.getByText('Link copied').waitFor();
-  const link = await page.evaluate(() => navigator.clipboard.readText());
+  await go(page, 'Ask');
+  await page.getByRole('button', { name: 'Copy message' }).click();
+  await page.getByText('Copied').waitFor();
+  const message = await page.evaluate(() => navigator.clipboard.readText());
+  const link = message.trim().split(/\s+/).pop();
   assert.match(link, /\/reply#[\w-]+$/);
   assert.ok(link.length < 500, `the link has ${link.length} characters`);
 
@@ -225,10 +256,11 @@ async function replyLink() {
   assert.deepEqual(client.errors, []);
   await client.context.close();
 
-  await page.getByLabel('Client replied?').fill(answers);
-  await page.getByRole('button', { name: 'Preview changes' }).click();
+  await go(page, 'Reply');
+  await page.getByRole('textbox', { name: 'Client’s reply' }).fill(answers);
+  await page.getByRole('button', { name: 'See what changes' }).click();
   assert.equal(await page.locator('.changes > li').count(), 5);
-  await page.getByRole('button', { name: 'Apply 5 changes' }).click();
+  await page.getByRole('button', { name: 'Yes, make these 5 changes' }).click();
   assert.match(await list(page, 'excluded').innerText(), /Take orders on the site/);
   await accessible(page, 'after the reply link');
   assert.deepEqual(desk.errors, []);
@@ -265,58 +297,73 @@ async function languages() {
   await fits(page, 'hindi');
   await accessible(page, 'hindi');
   await page.screenshot({ path: `${shots}/hindi.png`, fullPage: true });
+  await go(page, 'Ask');
   await page.getByRole('button', { name: 'English', exact: true }).click();
   assert.match(await page.locator('#message').inputValue(), /Thanks for the message/);
   page.once('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'Clear and start over' }).click();
+  await page.getByRole('button', { name: 'Start over' }).click();
   await page.getByRole('button', { name: 'open a finished conversation' }).click();
   assert.equal(await page.locator('.bubble').count(), 4);
   assert.match(await page.locator('#note').inputValue(), /Add a blog/);
   assert.match(await page.locator('.trails').innerText(), /Take orders on the site/);
   await fits(page, 'example');
+  await accessible(page, 'example');
   assert.deepEqual(errors, []);
   await context.close();
   console.log('Devanagari request, Hinglish message and the finished example OK');
 }
 
 async function editing() {
-  const { context, page, errors } = await open({ permissions: ['clipboard-read', 'clipboard-write'] });
+  const { context, page, errors } = await open();
+  // The clipboard is shared by every test running now, so this one keeps its own.
+  await page.addInitScript(() => { let text = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { text = t; }, readText: async () => text } }); });
   await page.goto(url);
   await page.getByLabel('Client’s message').fill('Need a website with a gallery. Thanks! <img src=x onerror=alert(1)> Maybe a blog.');
   await page.getByRole('button', { name: 'Sort this request' }).click();
   assert.equal(await page.locator('.bubble img').count(), 0);
-  await point(page, 'gallery').getByRole('button', { name: /^Edit/ }).click();
+  await openPoint(page, 'gallery');
+  await point(page, 'gallery').getByRole('button', { name: /^Rename/ }).click();
   await page.getByLabel('Edit point').fill('Gallery of 12 photos');
   await page.keyboard.press('Enter');
   assert.match(await page.locator('#brief').inputValue(), /Gallery of 12 photos/);
+  await openPoint(page, 'blog');
   await point(page, 'blog').getByRole('combobox').selectOption('confirmed');
+  await openPoint(page, 'blog');
   assert.match(await list(page, 'confirmed').innerText(), /Add a blog[\s\S]*Edited by you/);
   await reply(page, 'No blog. No gallery either.', async () => {
     assert.match(await row(page, 'gallery').innerText(), /You edited this point/);
     await row(page, 'blog').getByRole('button', { name: /^Use the client/ }).click();
   });
   assert.match(await point(page, 'gallery').innerText(), /Gallery of 12 photos/);
-  assert.match(await point(page, 'blog').innerText(), /Conflict|Excluded/);
+  assert.equal(await page.locator('.clashes #point-blog, .excluded #point-blog').count(), 1);
+  await openPoint(page, 'gallery');
   await point(page, 'gallery').getByRole('button', { name: /^Remove/ }).click();
   assert.equal(await point(page, 'gallery').count(), 0);
   await page.getByRole('button', { name: 'Restore 1 removed point' }).click();
   assert.equal(await point(page, 'gallery').count(), 1);
+  await page.getByText('Add something yourself').click();
   await page.getByLabel('Add your own point').fill('Two rounds of changes');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   assert.match(await page.locator('#brief').inputValue(), /Two rounds of changes \(added by me\)/);
 
+  await go(page, 'Ask');
   await page.locator('#message').fill('My own message');
+  await go(page, 'Check');
+  await openPoint(page, 'site');
   await point(page, 'site').getByRole('button', { name: /^Remove/ }).click();
   assert.equal(await page.locator('#message').inputValue(), 'My own message');
-  assert.match(await page.locator('.outputs').innerText(), /points have changed since you edited/);
-  await page.locator('section.output').first().getByRole('button', { name: 'Copy' }).click();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'My own message');
+  await go(page, 'Ask');
+  await page.getByText('points have changed since you edited').waitFor();
+  await page.getByRole('button', { name: 'Copy message' }).click();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^My own message\s+Or tap your answers here:/);
+  await go(page, 'Check');
 
+  await page.getByText(/^Earlier messages/).click();
   await page.locator('mark').first().focus();
   await page.keyboard.press('Enter');
-  assert.equal(await page.locator('.point.on').count(), 1);
+  await page.locator('.point.on').waitFor();
   page.once('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'Clear and start over' }).click();
+  await page.getByRole('button', { name: 'Start over' }).click();
   await page.getByLabel('Client’s message').waitFor();
   assert.equal(await page.evaluate(() => localStorage.length), 0);
   assert.deepEqual(errors, []);

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { changeNote, compare, meaningful, moment, standing, trails, type Change, type Entry } from '@/lib/history';
+import { title } from '@/lib/plain';
 import type { Lang } from '@/lib/types';
 import { Draft } from './Output';
 
@@ -8,7 +9,7 @@ function Changes({ items, words = true }: { items: Change[]; words?: boolean }) 
     <ul className="steps">
       {items.map((c) => (
         <li key={c.key}>
-          <strong>{(c.after ?? c.before)!.statement}</strong>{' '}
+          <strong>{title((c.after ?? c.before)!.statement)}</strong>{' '}
           <span className="small">{c.before ? `${standing(c.before)} → ${standing(c.after)}` : standing(c.after)}</span>
           {words && c.words && <q>{c.words}</q>}
         </li>
@@ -46,22 +47,22 @@ export default function History({ history, estimate, lang, onEstimate }: Props) 
       <h2 id="changes-h">What changed</h2>
       {sent < 0 ? (
         <div className="estimate">
-          <p>Sent the client an estimate? Mark it, and everything that changes after it is listed here with the client’s words.</p>
-          <button className="second" onClick={onEstimate}>Mark this version as the estimate</button>
+          <p>Did you give the client a price? Press this, and the app will show everything the client changes after it.</p>
+          <button className="second" onClick={onEstimate}>I sent my price</button>
         </div>
       ) : (
         <div className="estimate">
-          <p>Estimate marked {moment(history[sent].at)}. {sent === last ? 'Nothing has changed since.' : `${last - sent} ${last - sent === 1 ? 'step' : 'steps'} since then.`}</p>
-          {sent !== last && <button onClick={onEstimate}>Mark the current version instead</button>}
+          <p>You sent your price {moment(history[sent].at)}. {sent === last ? 'Nothing has changed since.' : `${last - sent} ${last - sent === 1 ? 'step' : 'steps'} since then.`}</p>
+          {sent !== last && <button onClick={onEstimate}>I sent a new price</button>}
         </div>
       )}
 
       {sent >= 0 && sent !== last && (
-        <Draft id="note" title="Change note for the client" generated={changeNote(history[sent].points, history[last].points, history[sent].at, lang)} rows={12} />
+        <Draft id="note" title="Tell the client what changed" copyLabel="Copy note" share generated={changeNote(history[sent].points, history[last].points, history[sent].at, lang)} rows={12} />
       )}
 
-      <div className="compare">
-        <h3>Compare two versions</h3>
+      {last > 0 && <details className="compare" open={sent >= 0 && sent !== last}>
+        <summary>Compare two versions</summary>
         <div className="pair">{select('from', 'From', from)}{select('to', 'To', to)}</div>
         {difference.length ? <Changes items={difference} /> : <p className="small">{from === to ? 'Pick two different versions.' : 'These two versions end up the same.'}</p>}
         {back.length > 0 && (
@@ -69,28 +70,28 @@ export default function History({ history, estimate, lang, onEstimate }: Props) 
             <h3>Changed more than once in between</h3>
             {back.map((t) => (
               <div key={t.key}>
-                <strong>{t.statement}</strong>
+                <strong>{title(t.statement)}</strong>
                 <ol>{t.steps.map((s, i) => <li key={i}>{s.now}{s.words && <> <q>{s.words}</q></>} <span className="small">{s.label}{s.at ? `, ${moment(s.at)}` : ''}</span></li>)}</ol>
               </div>
             ))}
           </div>
         )}
-      </div>
+      </details>}
 
-      <div className="log">
-        <h3>Decision history</h3>
+      <details className="log">
+        <summary>Full history ({history.length} {history.length === 1 ? 'step' : 'steps'})</summary>
         <p className="small">Dates show when something was added here, not when the client sent it.</p>
         <ol>
           {history.map((e, i) => (
             <li key={e.id} className={e.kind}>
               <details open={i === last}>
                 <summary><strong>{e.label}</strong> <span className="small">{moment(e.at)}{e.changes.length ? ` · ${e.changes.length} ${e.changes.length === 1 ? 'change' : 'changes'}` : ''}</span></summary>
-                {e.changes.length ? <Changes items={e.changes} words={e.kind === 'request' || e.kind === 'reply' || e.kind === 'choice'} /> : <p className="small">{e.kind === 'estimate' ? 'This version was sent to the client.' : 'Nothing in the brief changed.'}</p>}
+                {e.changes.length ? <Changes items={e.changes} words={e.kind === 'request' || e.kind === 'reply' || e.kind === 'choice'} /> : <p className="small">{e.kind === 'estimate' ? 'You sent your price for this version.' : 'Nothing in the brief changed.'}</p>}
               </details>
             </li>
           )).reverse()}
         </ol>
-      </div>
+      </details>
     </section>
   );
 }

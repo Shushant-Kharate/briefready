@@ -51,7 +51,7 @@ export default function Results() {
         <h2>What it can’t do</h2>
         <ul>
           <li>It handles website requests only. A mobile app or a logo is noted, but not broken down.</li>
-          <li>It has names for about 30 kinds of website work. Anything else the client clearly asks for is listed in their own words, and what it can’t place goes under “Not sorted”.</li>
+          <li>It has names for about 30 kinds of website work. Anything else the client clearly asks for is listed in their own words, and what it can’t place goes under “We couldn’t place this”.</li>
           <li>It can miss part of a long list or cut a phrase short. Read the client’s message beside the checklist before you quote.</li>
           <li>It reads Hindi in Roman letters and in Devanagari. It doesn’t read Marathi or other languages.</li>
           <li>Dates in the history show when you added something here, not when the client sent it.</li>

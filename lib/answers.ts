@@ -193,6 +193,9 @@ export function understand(answer: Answer, raw: string, has: Set<string>): Meani
   if (key === 'hosting' && outcome === 'out') return settled('requested', 'The client will arrange the domain and hosting', 'The client said they will do it', 'client');
   if (outcome === 'has') return settled('requested', 'The client already has a domain or hosting', 'The client said yes', 'has');
   if (outcome === 'none') return settled('conditional', 'No domain or hosting yet', NONE_YET, 'none');
+  // "Home, timing, contact" answers "Which pages?" as a whole. Reading only "contact" would lose the rest.
+  const listed = (key === 'pages' || key === 'features') && !yes && !no && (/[,;/&]|\b(?:and|aur)\b/i.test(text) || text.split(/\s+/).length > 3);
+  if (listed && !(key === 'pages' && has.has('site'))) return settled('requested', `${decision?.short ?? decision?.label}: ${raw.trim()}`, 'The client’s own words');
   if (has.has(key) || (key === 'content' && has.has('client-sends')) || (key === 'features' && has.has('*')) || (key === 'pages' && (has.has('*') || has.has('site')))) return { kind: 'read' };
   if (yes || no || text.replace(/[^\p{L}\p{N}]/gu, '').length < 2) return { kind: 'open', why: `“${raw.trim()}” doesn’t answer this question` };
   return settled('requested', `${decision?.short ?? decision?.label ?? 'Answer'}: ${raw.trim()}`, 'The client’s own words');

@@ -79,7 +79,7 @@ describe('the café request from the plan', () => {
     expect(text).toContain('Is Friday a hard deadline?');
   });
   it('never lists ordering or Friday as scope in the brief', () => {
-    const scope = buildBrief(points, 'text').split('*Open decisions')[0];
+    const scope = buildBrief(points, 'text').split('*Still to decide')[0];
     expect(scope).not.toMatch(/order|friday/i);
   });
 });

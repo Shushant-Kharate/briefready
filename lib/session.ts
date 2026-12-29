@@ -128,7 +128,8 @@ export type Row = {
   question?: string;
   /** The user edited this point, so the reply doesn't touch it unless they say so. */
   yours?: boolean;
-  conflict?: { earlier: string; later: string; earlierId: string; laterId: string };
+  /** `was` and `now` say in plain words what each side means: a bare "yes" explains nothing. */
+  conflict?: { earlier: string; later: string; earlierId: string; laterId: string; was: string; now: string };
 };
 
 export type Preview = { rows: Row[]; follow: Row[]; open: Analysis['open']; unread: Analysis['unread']; after: Analysis };
@@ -151,9 +152,10 @@ export function preview(session: Session, reply: Message): Preview {
     }
     if (point!.newEvidence) continue;
     const [a, b] = point!.conflict ?? [];
+    const means = (e: NonNullable<typeof a>) => (e.firmness === 'excluded' ? 'leave it out of this version' : point!.category === 'feature' && !e.value ? 'include it' : e.statement);
     rows.push({
       key: c.key, before: c.before, after: c.after, words: mine[mine.length - 1].clause, question: mine[mine.length - 1].answers,
-      ...(a && b ? { conflict: { earlier: a.clause, later: b.clause, earlierId: `${a.quote.messageId}:${a.quote.start}-${a.quote.end}`, laterId: `${b.quote.messageId}:${b.quote.start}-${b.quote.end}` } } : {}),
+      ...(a && b ? { conflict: { was: means(a), now: means(b), earlier: a.clause, later: b.clause, earlierId: `${a.quote.messageId}:${a.quote.start}-${a.quote.end}`, laterId: `${b.quote.messageId}:${b.quote.start}-${b.quote.end}` } } : {}),
     });
   }
   // Points the user edited: show what the client now says, and leave the edit alone.

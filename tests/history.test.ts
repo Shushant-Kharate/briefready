@@ -70,7 +70,7 @@ describe('a client who changes their mind twice', () => {
   });
   it('shows the round trip even though ordering ends where it began', () => {
     const [trail] = trails(s.history, 0, 3);
-    expect(trail.steps.map((x) => x.now)).toEqual(['Confirmed', 'Out of scope', 'Confirmed']);
+    expect(trail.steps.map((x) => x.now)).toEqual(['Client wants this', 'Not in this version', 'Client wants this']);
     expect(trail.steps.map((x) => x.words)).toEqual(['online ordering', 'Skip online ordering for now', 'place orders']);
   });
   it('writes a change note with what was added and removed since the estimate', () => {

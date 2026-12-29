@@ -30,7 +30,7 @@ describe('work the catalogue has no name for', () => {
 
   it('is quoted once in the brief and named in the message', () => {
     const p = points('Website chahiye jisme per kg rate dikhe.');
-    expect(buildBrief(p, 'text')).toContain('- Include “per kg rate”\n');
+    expect(buildBrief(p, 'text')).toContain('- Per kg rate\n');
     expect(buildMessage(p, [], 'hi')).toContain('website, “per kg rate”');
   });
 });

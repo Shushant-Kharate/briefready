@@ -11,13 +11,13 @@ Built for CodeUnited India 2026 by team Quote First (Shushant Kharate, solo entr
 
 ## Try it in two minutes
 
-1. Choose the **Café** example and press **Sort this request**. "Maybe online ordering later" is not on the checklist, and Friday reads "You have not accepted this yet".
-2. Press **Use the example reply**: `1 yes, 2 no, 3 PDF, 4 I will send them Thursday, 5 zomato.com`. Then press **Preview changes**. Five short answers become five changes you can accept or reject.
-3. Apply them, then press **Mark this version as the estimate**.
-4. Use the next two example replies. The client asks for ordering, then drops it again, in Hinglish. Choose which answer stands.
-5. Scroll to **What changed**: a change note for the client, a comparison of any two versions, and the dated history.
+1. Choose the **Café** example and press **Sort this request**. "Maybe online ordering later" is under "Not sure yet", and Friday waits for your decision.
+2. Open **Reply** and press **Use the example reply**: `1 yes, 2 no, 3 PDF, 4 I will send them Thursday, 5 zomato.com`. Then press **See what changes**. Five short answers become five changes you can accept or reject.
+3. Accept them, open **Brief** and press **I sent my price**.
+4. Go back to **Reply** and use the next two example replies. The client asks for ordering, then drops it again, in Hinglish. Choose which answer stands.
+5. Open **Brief** and scroll to **What changed**: a change note for the client, a comparison of any two versions, and the dated history.
 
-To see it from the client's side, press **See what the client sees** under the message.
+To see it from the client's side, open **Ask** and press **See what the client sees**.
 
 In a hurry? **Open a finished conversation** on the start page does all of this for you.
 
@@ -35,23 +35,24 @@ The Round 2 version is tagged [`round-2`](https://github.com/Shushant-Kharate/br
 
 **Sorting a request**
 - Reads English, Hinglish and Hindi in Devanagari, and always quotes the client's original spelling
-- Sorts points into Confirmed, Unclear, Missing and Out of scope
+- Works in four short steps: Check, Ask, Reply, Brief
+- Sorts points into Client wants, You decide, Not sure yet, Not in this version and Still to ask
 - Reads the words around each item, so "maybe", "if", questions and refusals never reach the checklist
-- Keeps dates and budgets as "You have not accepted this yet" until the user accepts them
+- Keeps dates and budgets under "You decide" until the user agrees to them
 - Lists requests it has no name for in the client's own words, such as "per kg rate" or "holiday list"
 - Reads jobs on an existing site: what to fix, remove or leave alone
-- Puts sentences it can't sort under "Not sorted", for the user to place
+- Puts sentences it can't sort under "We couldn't place this", for the user to place
 - Says so when the text doesn't look like a website request
 
 **Client replies**
 - Matches short answers such as "1 yes, 2 PDF, 3 no" to the questions that were sent
 - Knows that "yes" means different things: yes to "Can I leave ordering for later?" takes ordering out
-- Makes a reply link: the client taps answers on their phone and sends them back on WhatsApp
+- Sends the questions on WhatsApp with a link, where the client taps answers and sends them back
 - Shows each change before it happens: before, after, the client's words and the question they answered
-- Lets the user accept, reject or correct each match, and never overwrites a manual edit
+- Lets the user skip a change or correct a match, and never overwrites a manual edit
 
 **Changed scope**
-- Marks the version sent as the estimate and labels what is new or changed since
+- Marks the version the price was sent for and labels what is new or changed since
 - Shows both quotes when the client contradicts themselves, and asks again if they change their mind again
 - Keeps a dated history, compares any two versions and shows topics that changed more than once
 - Writes a change note for the client in English or Hinglish. It never makes up a price
@@ -68,10 +69,10 @@ A client asking for something is not the same as both sides agreeing to it.
 
 | Sentence | Result |
 | --- | --- |
-| Add checkout. | Confirmed |
-| Don't add checkout. / Checkout nahi chahiye. | Out of scope |
-| Maybe add checkout later. / Checkout baad mein dekhenge. | Unclear |
-| Can we add checkout? | Unclear, becomes a question |
+| Add checkout. | Client wants |
+| Don't add checkout. / Checkout nahi chahiye. | Not in this version |
+| Maybe add checkout later. / Checkout baad mein dekhenge. | Not sure yet |
+| Can we add checkout? | Not sure yet, becomes a question |
 
 ## How it fits together
 
@@ -129,7 +130,9 @@ How it was done: an AI assistant wrote the messages and the answers, and separat
 
 The first row is the fairest number. These are small sets, written with an AI assistant and not collected from real clients.
 
-**Automated tests:** 188 pass. Browser tests also run the main journeys at desktop and phone sizes, with an accessibility scan on each screen. They cover nonsense, very long text, repeated clicks, refreshes in the middle of a preview, two open tabs, damaged saved data, and blocked storage and clipboard.
+**Usability.** Agents playing a freelancer who isn't technical used the app on a phone-sized screen. The first result was 8.4 screens long with 87 controls and no clear next step. It is now 2.2 screens with 29, split into four steps with one main button each. They also found that a list of pages was cut to one item, that "later" was shown as "no", and that a change of mind was hard to read. All three are fixed. These were AI agents, not people.
+
+**Automated tests:** 189 pass. Browser tests also run the main journeys at desktop and phone sizes, with an accessibility scan on each screen. They cover nonsense, very long text, repeated clicks, refreshes in the middle of a preview, two open tabs, damaged saved data, and blocked storage and clipboard.
 
 ## Limits
 
