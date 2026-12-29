@@ -1,0 +1,886 @@
+{
+ "messages": [
+  {
+   "id": 1,
+   "wants": [
+    "found"
+   ],
+   "confirmed": [
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "none",
+   "comment": ""
+  },
+  {
+   "id": 2,
+   "wants": [
+    "found",
+    "partial",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "wrong",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "none",
+   "date": "none",
+   "comment": "Bridal and arabic photos split into two cut points; \"mere bridal\" alone is a fragment"
+  },
+  {
+   "id": 3,
+   "wants": [
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "found",
+   "date": "missed",
+   "comment": "March deadline read as a visual style question"
+  },
+  {
+   "id": 4,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "unclear"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "invented",
+   "date": "none",
+   "comment": "2 lakh sacks of capacity read as a budget; mobile request left unclear"
+  },
+  {
+   "id": 5,
+   "wants": [
+    "lost"
+   ],
+   "confirmed": [
+    "wrong"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": "Only \"change\" confirmed; the phone number is never stated as the job"
+  },
+  {
+   "id": 6,
+   "wants": [
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "wrong",
+    "right",
+    "wrong"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "none",
+   "date": "none",
+   "comment": "Confirmed building a site that already exists; \"Ye dono fix\" is a fragment"
+  },
+  {
+   "id": 7,
+   "wants": [
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "wrong",
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "kept-out",
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "found",
+   "date": "found",
+   "comment": "Confirmed designing a logo the client already has; COD refusal shown as a conflict"
+  },
+  {
+   "id": 8,
+   "wants": [
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "found",
+   "comment": ""
+  },
+  {
+   "id": 9,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "notsorted"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "none",
+   "comment": "Hindi and English content not sorted"
+  },
+  {
+   "id": 10,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "none",
+   "date": "missed",
+   "comment": "Wheat harvest deadline not noticed as a date"
+  },
+  {
+   "id": 11,
+   "wants": [
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": ""
+  },
+  {
+   "id": 12,
+   "wants": [
+    "partial",
+    "found",
+    "partial"
+   ],
+   "confirmed": [
+    "wrong",
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "found",
+   "date": "none",
+   "comment": "Website and tips page merged into \"a single page\""
+  },
+  {
+   "id": 13,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "kept-out"
+   ],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [
+    "wrong"
+   ],
+   "budget": "found",
+   "date": "missed",
+   "comment": "Online payment refusal became the fragment \"phir\"; April deadline not noticed"
+  },
+  {
+   "id": 14,
+   "wants": [
+    "found",
+    "notsorted"
+   ],
+   "confirmed": [
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": "Item photos not sorted"
+  },
+  {
+   "id": 15,
+   "wants": [
+    "partial",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "wrong"
+   ],
+   "refused": [
+    "wrong"
+   ],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "found",
+   "comment": "Refusal of anything for the public confirmed as a request; dealer portal reduced to a login"
+  },
+  {
+   "id": 16,
+   "wants": [
+    "unclear",
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "kept-out"
+   ],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [
+    "wrong"
+   ],
+   "budget": "none",
+   "date": "missed",
+   "comment": "Lost password treated as a refusal; new website left as a conflict; Guru Purnima not noticed"
+  },
+  {
+   "id": 17,
+   "wants": [
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "wrong"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "found",
+   "comment": "Confirmed building a site that already exists"
+  },
+  {
+   "id": 18,
+   "wants": [
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "wrong",
+    "right",
+    "right",
+    "right",
+    "wrong"
+   ],
+   "refused": [
+    "wrong"
+   ],
+   "maybe": [
+    "wrong"
+   ],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "found",
+   "comment": "Refused blog and optional Instagram feed both confirmed"
+  },
+  {
+   "id": 19,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "right",
+    "wrong"
+   ],
+   "refused": [
+    "kept-out"
+   ],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [],
+   "budget": "missed",
+   "date": "partial",
+   "comment": "18,000 limit not noticed; Sunday vote read as the date; 26 January announcement confirmed as a feature"
+  },
+  {
+   "id": 20,
+   "wants": [
+    "unclear"
+   ],
+   "confirmed": [],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": "Website request left unclear because it was asked as a price question"
+  },
+  {
+   "id": 21,
+   "wants": [
+    "found",
+    "lost"
+   ],
+   "confirmed": [
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [
+    "right",
+    "right"
+   ],
+   "budget": "none",
+   "date": "found",
+   "comment": "Biodata form not listed as a point"
+  },
+  {
+   "id": 22,
+   "wants": [
+    "notsorted",
+    "notsorted",
+    "notsorted",
+    "notsorted"
+   ],
+   "confirmed": [],
+   "refused": [
+    "kept-out"
+   ],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "found",
+   "comment": "Nothing confirmed; the whole request and the live tracking refusal left unsorted"
+  },
+  {
+   "id": 23,
+   "wants": [
+    "lost",
+    "found"
+   ],
+   "confirmed": [
+    "wrong",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "kept-out"
+   ],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "missed",
+   "comment": "Ordering on the existing site not listed; \"har piece\" is a fragment; Bihu not noticed"
+  },
+  {
+   "id": 24,
+   "wants": [
+    "found"
+   ],
+   "confirmed": [
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "found",
+   "comment": ""
+  },
+  {
+   "id": 25,
+   "wants": [
+    "notsorted",
+    "notsorted",
+    "notsorted"
+   ],
+   "confirmed": [],
+   "refused": [
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "found",
+   "date": "none",
+   "comment": "Nothing confirmed; the whole request left unsorted"
+  },
+  {
+   "id": 26,
+   "wants": [
+    "found",
+    "notsorted",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "wrong",
+    "wrong",
+    "wrong",
+    "right"
+   ],
+   "refused": [
+    "wrong",
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right",
+    "right"
+   ],
+   "budget": "found",
+   "date": "none",
+   "comment": "Competitor's app confirmed though also refused; \"sun\" and \"ab thoda bada\" confirmed; pickup form not sorted"
+  },
+  {
+   "id": 27,
+   "wants": [
+    "found",
+    "notsorted"
+   ],
+   "confirmed": [
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "missed",
+   "comment": "RSVP and the 14 February date not sorted"
+  },
+  {
+   "id": 28,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "lost"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "wrong",
+    "wrong"
+   ],
+   "refused": [
+    "wrong"
+   ],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "none",
+   "comment": "Dropped diet plan sale confirmed; \"pehle\" confirmed; before and after pictures not listed"
+  },
+  {
+   "id": 29,
+   "wants": [
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "invented",
+   "comment": "\"3 months ago\" read as a wanted date"
+  },
+  {
+   "id": 30,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "wrong",
+    "right",
+    "right",
+    "wrong"
+   ],
+   "refused": [],
+   "maybe": [
+    "wrong"
+   ],
+   "outOfScope": [],
+   "budget": "partial",
+   "date": "partial",
+   "comment": "CCTV question and admission date confirmed as features; only 15000 of the budget range taken"
+  },
+  {
+   "id": 31,
+   "wants": [
+    "found",
+    "notsorted"
+   ],
+   "confirmed": [
+    "right",
+    "wrong"
+   ],
+   "refused": [
+    "wrong",
+    "kept-out"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "wrong"
+   ],
+   "budget": "found",
+   "date": "none",
+   "comment": "Skipped payment gateway confirmed as online payment; \"skip karo for now\" is a fragment; order form not sorted"
+  },
+  {
+   "id": 32,
+   "wants": [
+    "unclear"
+   ],
+   "confirmed": [],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": "Restoring the old site shown only as an unclear \"build a website\""
+  },
+  {
+   "id": 33,
+   "wants": [
+    "found",
+    "found",
+    "lost"
+   ],
+   "confirmed": [
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": "EMI calculator not listed as a point"
+  },
+  {
+   "id": 34,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "lost",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "wrong",
+    "right",
+    "wrong",
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "kept-out"
+   ],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "found",
+   "comment": "Client logos read as logo design; budget approval read as naming an approver; attendance refusal not sorted"
+  },
+  {
+   "id": 35,
+   "wants": [
+    "found",
+    "lost",
+    "lost",
+    "lost",
+    "found"
+   ],
+   "confirmed": [
+    "wrong",
+    "wrong",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "wrong",
+    "wrong"
+   ],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": "Refused testimonials and advertising line confirmed; introduction, practice areas and address not listed"
+  },
+  {
+   "id": 36,
+   "wants": [
+    "partial",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "missed",
+   "comment": "Water and sunlight details and the monsoon deadline not sorted"
+  },
+  {
+   "id": 37,
+   "wants": [
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": ""
+  },
+  {
+   "id": 38,
+   "wants": [
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "none",
+   "date": "none",
+   "comment": ""
+  },
+  {
+   "id": 39,
+   "wants": [
+    "found",
+    "lost",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "wrong",
+    "right",
+    "wrong",
+    "right"
+   ],
+   "refused": [
+    "wrong"
+   ],
+   "maybe": [
+    "wrong"
+   ],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "found",
+   "comment": "Dropped home pickup and the maybe video confirmed; sending measurements not listed"
+  },
+  {
+   "id": 40,
+   "wants": [
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "wrong"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "found",
+   "comment": "\"500 seats\" is a fact, not a request"
+  }
+ ],
+ "totals": {
+  "wants": {
+   "found": 79,
+   "partial": 5,
+   "unclear": 4,
+   "notsorted": 12,
+   "refused": 0,
+   "lost": 10
+  },
+  "confirmed": {
+   "right": 89,
+   "wrong": 27
+  },
+  "refused": {
+   "right": 10,
+   "kept-out": 8,
+   "wrong": 8
+  },
+  "maybe": {
+   "right": 8,
+   "kept-out": 0,
+   "wrong": 3
+  },
+  "outOfScope": {
+   "right": 12,
+   "wrong": 3
+  },
+  "budget": {
+   "found": 16,
+   "partial": 1,
+   "missed": 1,
+   "invented": 1,
+   "none": 21
+  },
+  "date": {
+   "found": 11,
+   "partial": 2,
+   "missed": 7,
+   "invented": 1,
+   "none": 19
+  }
+ }
+}

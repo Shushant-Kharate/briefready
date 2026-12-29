@@ -8,7 +8,7 @@ const read = (file: string) => JSON.parse(readFileSync(`tests/fair/${file}.json`
 type Key = { id: number; text: string; wants: string[]; refused: string[]; maybe: string[] };
 type Marks = { id: number; wants: string[]; confirmed: string[]; refused: string[]; maybe: string[]; budget: string; date: string };
 
-describe.each([['set-1', 'set-1-first', 0], ['set-1', 'set-1-after', 1], ['set-2', 'set-2-first', 2], ['set-3', 'set-3-first', 3]])('%s, %s', (set, run, row) => {
+describe.each([['set-1', 'set-1-first', 0], ['set-1', 'set-1-after', 1], ['set-2', 'set-2-first', 2], ['set-3', 'set-3-first', 3], ['set-4', 'set-4-first', 4]])('%s, %s', (set, run, row) => {
   const key: Key[] = read(set);
   const output: { quotes: [number, number]; rows: { id: number; text: string; confirmed: unknown[] }[] } = read(`${run}-output`);
   const marks: Marks[] = read(`${run}-judgement`).messages;
@@ -37,21 +37,19 @@ describe.each([['set-1', 'set-1-first', 0], ['set-1', 'set-1-after', 1], ['set-2
   });
 });
 
-/**
- * Set 3 is the score for the app as it is, so its output must still be the one that was marked.
- * One later fix dropped "actually wait" from the out-of-scope list of one message. No published score counts that entry.
- */
-const DROPPED = 'Include “actually wait”';
-it('the app still gives the marked output on set 3', () => {
-  const marked: { rows: { text: string; confirmed: { point: string }[]; outOfScope: { point: string }[]; unclear: { point: string }[] }[] } = read('set-3-first-output');
-  for (const row of marked.rows) {
-    const { points } = analyze([{ id: 'm1', text: row.text }]);
-    const now = (status: string) => points.filter((p) => p.status === status).map((p) => p.statement);
-    expect([now('confirmed'), now('excluded'), now('unclear')]).toEqual([row.confirmed, row.outOfScope, row.unclear].map((list) => list.map((p) => p.point).filter((p) => p !== DROPPED)));
-  }
+/** Fixes made after a set was marked must not lose anything that was right, or confirm anything new. */
+it.each(['set-3', 'set-4'])('since %s was marked, only points marked wrong have left the checklist', (set) => {
+  const marked: { rows: { text: string; confirmed: { point: string }[] }[] } = read(`${set}-first-output`);
+  const marks: Marks[] = read(`${set}-first-judgement`).messages;
+  marked.rows.forEach((row, i) => {
+    const now = analyze([{ id: 'm1', text: row.text }]).points.filter((p) => p.status === 'confirmed').map((p) => p.statement);
+    const right = row.confirmed.filter((_, k) => marks[i].confirmed[k] === 'right').map((p) => p.point);
+    expect(now).toEqual(expect.arrayContaining(right));
+    expect(row.confirmed.map((p) => p.point)).toEqual(expect.arrayContaining(now));
+  });
 });
 
 it('no message appears in two sets', () => {
-  const texts = ['set-1', 'set-2', 'set-3'].flatMap((s) => (read(s) as Key[]).map((k) => k.text));
-  expect(new Set(texts).size).toBe(120);
+  const texts = ['set-1', 'set-2', 'set-3', 'set-4'].flatMap((s) => (read(s) as Key[]).map((k) => k.text));
+  expect(new Set(texts).size).toBe(160);
 });

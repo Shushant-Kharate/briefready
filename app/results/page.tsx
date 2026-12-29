@@ -31,7 +31,7 @@ export default function Results() {
           </table>
         </div>
         <p className="small">
-          An AI assistant wrote these 120 messages and their answers, and separate AI judges marked the results, one judge per run. They are not messages from real clients. The writers of sets 1 and 2 had seen one example of the app’s output; the writer of set 3 had not. Partly found items count as not found.{' '}
+          An AI assistant wrote these 160 messages and their answers, and separate AI judges marked the results, one judge per run. They are not messages from real clients. The writers of sets 1 and 2 had seen one example of the app’s output; the writers of sets 3 and 4 had not. Partly found items count as not found.{' '}
           <a href="https://github.com/Shushant-Kharate/briefready/tree/main/tests/fair">Read every message, answer and mark</a>.
         </p>
 

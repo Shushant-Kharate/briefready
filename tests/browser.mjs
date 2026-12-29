@@ -9,9 +9,11 @@ const shots = process.env.SHOTS || 'test-results';
 mkdirSync(shots, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.BROWSER || 'msedge' });
 
-async function open(options = {}) {
+/** The computer has one clipboard and these tests run together, so only the reply link test uses the real one. */
+async function open(options = {}, realClipboard = false) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
+  if (!realClipboard) await page.addInitScript(() => { let text = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { text = t; }, readText: async () => text } }); });
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -217,7 +219,7 @@ async function rough() {
 /** The freelancer copies a link, the client answers it on a phone, and the answers come back through the preview. */
 async function replyLink() {
   const clip = { permissions: ['clipboard-read', 'clipboard-write'] };
-  const desk = await open(clip);
+  const desk = await open(clip, true);
   const page = desk.page;
   await page.goto(url);
   await page.getByRole('button', { name: 'Café' }).click();
@@ -230,7 +232,7 @@ async function replyLink() {
   assert.match(link, /\/reply#[\w-]+$/);
   assert.ok(link.length < 500, `the link has ${link.length} characters`);
 
-  const client = await open({ ...devices['Pixel 7'], ...clip });
+  const client = await open({ ...devices['Pixel 7'], ...clip }, true);
   const phone = client.page;
   const requests = [];
   phone.on('request', (r) => requests.push(r.url()));
@@ -320,8 +322,6 @@ async function languages() {
 
 async function editing() {
   const { context, page, errors } = await open();
-  // The clipboard is shared by every test running now, so this one keeps its own.
-  await page.addInitScript(() => { let text = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { text = t; }, readText: async () => text } }); });
   await page.goto(url);
   await page.getByLabel('Client’s message').fill('Need a website with a gallery. Thanks! <img src=x onerror=alert(1)> Maybe a blog.');
   await page.getByRole('button', { name: 'Sort this request' }).click();

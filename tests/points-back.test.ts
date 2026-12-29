@@ -41,3 +41,21 @@ describe('changes to an old site', () => {
     expect(status('एक website है पर उसका password किसी के पास नहीं है। वो वाली भूल जाओ, नई बनाओ।', 'site')).toBe('confirmed');
   });
 });
+
+describe('everyday Hindi ways to say no or not sure, from the fourth fair test', () => {
+  it.each([
+    ['Portfolio site chahiye. Blog vlog kuch nahi.', /blog/i],
+    ['Website chahiye. Aam public ke liye kuch nahi chahiye.', /public/i],
+    ['Site chahiye. Diet plan bechna bhi tha but chhod do.', /diet/i],
+    ['Website chahiye, na testimonials.', /review/i],
+    ['Website chahiye. Saamne wale ne site banwayi hai usme app bhi hai.', /app/i],
+    ['Website chahiye. Meri beti bol rahi thi ki video bhi daalo.', /video/i],
+    ['Website chahiye. Insta feed auto aa jaye to cool but not must.', /insta|social/i],
+  ])('%s', (text, never) => {
+    expect(confirmed(text)).toContain('Build a website');
+    expect(confirmed(text).filter((s) => never.test(s))).toEqual([]);
+  });
+  it('"aur kuch nahi" still means nothing else, not a refusal of the list', () => {
+    expect(confirmed('Website chahiye. Bas gallery chahiye, aur kuch nahi.')).toContain('Add a photo gallery');
+  });
+});

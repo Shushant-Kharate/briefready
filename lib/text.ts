@@ -44,10 +44,10 @@ export function splitSentences(messages: Message[]): Sentence[] {
 
 /** Phrases that contain a cue word but don't mean what the cue usually means. Blanked before checking. */
 const NOT_CUES =
-  /\b(?:no later than|not later than|sooner or later|don'?t forget(?: to)?|do not forget(?: to)?|can'?t live without|not only|not (?:too|very|that|so) \w+|no doubt|no problem|no rush|no worries|why not|later(?= this| in the (?:week|month))|bhool(?:na)? mat(?: jana| jaana)?|mat bhool(?:na|o)?|kyun nahi|nahi toh?|(?:aur )?kuch nahi|(?:koi )?jaldi nahi(?: hai)?|(?<!\b(?:daalo|karna|rakho|lagao|banao|lena|dena|likhna|dikhao|chahiye) )(?:hai|h) ya nahi|kaam nahi kar(?: rah[aei](?: hai)?)?|(?:allow|diya|khult[aei](?: bhi| hi)?|chalt[aei]|lagt[aei]|hot[aei]) nahi|nahi (?:diya|khult[aei]|chalt[aei]|lagt[aei]|hot[aei]|aat[aei])|koi (?:baat|problem|dikkat|issue) nahi)\b/gi;
+  /\b(?:no later than|not later than|sooner or later|don'?t forget(?: to)?|do not forget(?: to)?|can'?t live without|not only|not (?:too|very|that|so) \w+|no doubt|no problem|no rush|no worries|why not|later(?= this| in the (?:week|month))|bhool(?:na)? mat(?: jana| jaana)?|mat bhool(?:na|o)?|kyun nahi|nahi toh?|aur kuch nahi|(?:koi )?jaldi nahi(?: hai)?|(?<!\b(?:daalo|karna|rakho|lagao|banao|lena|dena|likhna|dikhao|chahiye) )(?:hai|h) ya nahi|kaam nahi kar(?: rah[aei](?: hai)?)?|(?:allow|diya|khult[aei](?: bhi| hi)?|chalt[aei]|lagt[aei]|hot[aei]) nahi|nahi (?:diya|khult[aei]|chalt[aei]|lagt[aei]|hot[aei]|aat[aei])|koi (?:baat|problem|dikkat|issue) nahi)\b/gi;
 
 const HEDGE =
-  /\b(?:maybe|may be|perhaps|possibly|probably|might|not sure|unsure|don'?t know|do not know|undecided|haven'?t decided|someday|eventually|at some point|later|later on|in (?:the )?future|phase (?:2|two)|optional(?:ly)?|nice to have|would be (?:nice|good|great|cool)|thinking (?:of|about)|considering|ideally|if possible|shayad|baad (?:mein|me|main)|soch(?:enge| rahe| raha| rahi)|dekhenge|dekhte hain?|dekh lenge|ho sake to?h?|ya nahi|poochna padega|(?:socha|bechna|karna|banao|daalo|lagao|rakho|chahiye|lena) tha\b|toh? accha(?: hai)?\W*$|phase ?(?:2|two)|can wait|chang(?:ed|ing) (?:my|our) minds? (?:about|on)|not (?:convinced|sold on)|suggest karo|not compulsory|soch ?(?:ke|kar)? bata\w*|(?:mast|accha|badhiya|cute|nice) (?:rahega|lagega|hoga)|pata nahi|pakka nahi|sure nahi|confirm nahi|decide nahi|tay nahi|aage chal ?kar)\b/i;
+  /\b(?:maybe|may be|perhaps|possibly|probably|might|not sure|unsure|don'?t know|do not know|undecided|haven'?t decided|someday|eventually|at some point|later|later on|in (?:the )?future|phase (?:2|two)|optional(?:ly)?|nice to have|would be (?:nice|good|great|cool)|thinking (?:of|about)|considering|ideally|if possible|shayad|baad (?:mein|me|main)|soch(?:enge| rahe| raha| rahi)|dekhenge|dekhte hain?|dekh lenge|ho sake to?h?|ya nahi|poochna padega|(?:socha|bechna|karna|banao|daalo|lagao|rakho|chahiye|lena|likhna|dikhao)(?: bhi)? th[aei]\b|not (?:a )?must\b|toh? (?:cool|great|badhiya|mast)\W*$|toh? accha(?: hai)?\W*$|phase ?(?:2|two)|can wait|chang(?:ed|ing) (?:my|our) minds? (?:about|on)|not (?:convinced|sold on)|suggest karo|not compulsory|soch ?(?:ke|kar)? bata\w*|(?:mast|accha|badhiya|cute|nice) (?:rahega|lagega|hoga)|pata nahi|pakka nahi|sure nahi|confirm nahi|decide nahi|tay nahi|aage chal ?kar)\b/i;
 /** Weak hedges lose to a clear "no": "skip it, we can do it later" is still a no for this version. */
 const WEAK_HEDGE = /\b(?:later|later on|baad (?:mein|me|main)|in (?:the )?future|dekhenge|dekhte hain?|aage chal ?kar)\b/gi;
 /** These contain a "no" word but mean "undecided". */
@@ -56,13 +56,13 @@ const CONDITION = /\b(?:if|unless|depending on|depends on|provided that|in case|
 /** Hindi "mat" (don't) needs a verb after it or nothing. Otherwise it is an English mat. */
 const MAT = "mat(?=\\s+(?:daalo|daal|rakho|rakh|dena|dijiye|karo|karna|kar|lagao|laga|banao|bana|dikhao|likhna|add karo|add karna|bhejna|chhedo|chhedna|bolna|poochna|lena|lagwana|bechna|jodna)\\b)|(?<!\\b(?:yoga|gym|floor|door|a|the|our|this) )mat(?=\\W*$)";
 const NEGATION = new RegExp(
-  `\\b(?:don'?t|do not|does not|doesn'?t|no|not|never|none|skip|without|avoid|drop|remove|leave out|exclude|except|won'?t|cancel|forget|scrap|nahi|${MAT}|na chahiye|rehne (?:do|doo|dena|dijiye)|chhod(?:o| (?:do|doo|dena|dijiye))|bhool ja(?:o|iye)|(?:wahi|same|waisa hi) rakho|band (?:rakh\\w*|kar\\w*)|na (?:likha|likho|dikhe|dikhao|ho|aaye|rakho|daalo)|hatao|hata (?:do|doo|dena)|nikaal (?:do|doo|dena)|bina)\\b`,
+  `^\\W*na(?=\\s)|\\b(?:don'?t|do not|does not|doesn'?t|no|not|never|none|skip|without|avoid|drop|remove|leave out|exclude|except|won'?t|cancel|forget|scrap|nahi|${MAT}|na chahiye|rehne (?:do|doo|dena|dijiye)|chhod(?:o| (?:do|doo|dena|dijiye))|bhool ja(?:o|iye)|(?:wahi|same|waisa hi) rakho|band (?:rakh\\w*|kar\\w*)|na (?:likha|likho|dikhe|dikhao|ho|aaye|rakho|daalo)|hatao|hata (?:do|doo|dena)|nikaal (?:do|doo|dena)|bina)\\b`,
   'i',
 );
 /** A Hindi "no" comes after the thing it refuses, so it doesn't run on to the next item. */
 const HINDI_NO = new RegExp(`\\b(?:nahi|${MAT}|rehne|hatao|hata|nikaal)\\b`, 'i');
 const EXISTING =
-  /\b(?:already (?:have|has|got|had|using)|(?:had|have had) (?:a|an|the|our|one|some)|(?:cousin|friend|brother|sister|son|daughter|wife|husband|partner|colleague|someone|everyone|people) (?:says?|said|suggest(?:s|ed)|told|thinks?)|used to have|(?:old|current|existing|previous) (?:site|website|one|page) (?:has|had)|(?:banaya|banayi|banai|bani) th[aei]|wahi se|(?:is|are|was|were) getting|(?:their|competitor'?s?|other) (?:site|website|page)|(?:competitors?|others?) (?:have|has)|pehle se (?:hai|bana)|purani (?:site|website)|(?:aat[ei]|kart[aei]|let[aei]|det[aei]|bech[t][aei]|mangwat[ei]|chalat[ei]) (?:hai|hain|hu|hun|hoon|h))\b/i;
+  /\b(?:already (?:have|has|got|had|using)|(?:had|have had) (?:a|an|the|our|one|some)|(?:cousin|friend|brother|sister|son|daughter|wife|husband|partner|colleague|someone|everyone|people) (?:says?|said|suggest(?:s|ed)|told|thinks?)|used to have|(?:old|current|existing|previous) (?:site|website|one|page) (?:has|had)|(?:banaya|banayi|banai|bani) th[aei]|wahi se|(?:is|are|was|were) getting|(?:their|competitor'?s?|other) (?:site|website|page)|(?:competitors?|others?) (?:have|has)|pehle se (?:hai|bana)|purani (?:site|website)|(?:saamne|padosi|pados|doosre|dusre)(?: \w+)? wal[aei]|(?:aat[ei]|kart[aei]|let[aei]|det[aei]|bech[t][aei]|mangwat[ei]|chalat[ei]) (?:hai|hain|hu|hun|hoon|h))\b/i;
 const QUESTION_START =
   /^(?:and |so |also |but |then )?(?:can|could|would|will|is|are|do|does|did|should|shall|how|what(?! (?:i|we) (?:had|have|want|need|mean)\b)|when|which|who|where|kya|kab|kitna)\b(?! (?:have|has|be|include|contain|show|look)\b)/i;
 export const REQUEST =
@@ -70,7 +70,7 @@ export const REQUEST =
 
 /** A clause that is only a cue ("maybe later", "not needed") describes the clause before it. */
 const NEGATIVE_TAIL =
-  /^\W*(?:(?:is|are|and|but|it'?s|we)\s+)*(?:not (?:needed|required|necessary|now|right now|for now|this time)|no need|don'?t need(?: (?:it|that|them))?|do not need(?: (?:it|that|them))?|nahi chahiye|(?:woh |wo |vo )?abhi nahi(?: chahiye)?|nahi|(?:par |lekin )?(?:hume|hame|mujhe|hum) (?:wo|woh|vo) nahi chahiye|is baar mat \w+|(?:nahi )?rehne (?:do|doo|dena)|zaroorat nahi(?: hai)?)(?: (?:for now|right now|now|yet|please|abhi))?\W*$/i;
+  /^\W*(?:(?:is|are|and|but|it'?s|we)\s+)*(?:not (?:needed|required|necessary|now|right now|for now|this time)|no need|don'?t need(?: (?:it|that|them))?|do not need(?: (?:it|that|them))?|nahi chahiye|(?:woh |wo |vo )?abhi nahi(?: chahiye)?|nahi|(?:par |lekin )?(?:hume|hame|mujhe|hum) (?:wo|woh|vo) nahi chahiye|is baar mat \w+|skip (?:karo|kar (?:do|dena|dijiye))|(?:nahi )?rehne (?:do|doo|dena)|zaroorat nahi(?: hai)?)(?: (?:for now|right now|now|yet|please|abhi))?\W*$/i;
 const HEDGE_TAIL =
   /^\W*(?:(?:is|are|and|but|so|we'?re|i'?m|that'?s|woh|wo|vo)\s+)*(?:maybe|perhaps|possibly|probably|later|later on|maybe later|not sure(?: yet)?|optional|if possible|nice to have|would be nice|(?:i |we )?doubt (?:it|that)|shayad|(?:shayad )?baad (?:mein|me|main)(?: dekhenge| dekhte hain?| sochenge)?|dekhenge|sochenge|(?:(?:shayad )?baad mein )?(?:soch ?(?:ke|kar)? )?bata\w*|pata nahi|not compulsory|agar (?:possible|ho sake|budget|time)\b.{0,24}|ho sake to?h?)\W*$/i;
 
@@ -93,7 +93,7 @@ const BOUNDARY = new RegExp(
 const LIST_LEAD = /\b(?:need|want|with|include|including|add|have|has|jisme|jismein|chahiye|banao|build|make|create|pages?)\b/i;
 
 /** Somebody else's idea is not yet the client's request: "my daughter was saying we need a blog". */
-const HEARSAY = /\b(?:ne|log|sab|everyone|people) (?:\w+ )?(?:bola|kaha|bolte|kehte|keh rah[aei]|bol rah[aei])\b|\b(?:was|were|is|keeps?) (?:saying|suggesting)\b/i;
+const HEARSAY = /\b(?:ne|log|sab|everyone|people) (?:\w+ )?(?:bola|kaha|bolte|kehte|keh rah[aei]|bol rah[aei])\b|\b(?:bol|keh|maang|mang) rah[aei] (?:hai|hain|h|tha|thi|the)\b|\b(?:was|were|is|keeps?) (?:saying|suggesting)\b/i;
 /**
  * "Show the live location, but that needs another system, so leave it for phase 2": the last clause
  * refuses or postpones something it doesn't name, so it covers what came before.

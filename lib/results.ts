@@ -14,5 +14,6 @@ export const MIXED: MixedRun[] = [
   { name: 'Set 1, first run', note: 'New messages, rules as first built', unseen: true, messages: 40, score: { supported: [50, 61], found: [43, 123], keptOut: [34, 36] }, facts: [21, 37], quotes: [118, 118] },
   { name: 'Set 1, after fixes', note: 'Not a fair score: the fixes were written from these messages', unseen: false, messages: 40, score: { supported: [139, 142], found: [104, 123], keptOut: [36, 36] }, facts: [33, 37], quotes: [227, 227] },
   { name: 'Set 2, first run', note: 'New messages. The fixes had made refusals worse, so those rules were rewritten', unseen: true, messages: 40, score: { supported: [95, 123], found: [82, 122], keptOut: [25, 37] }, facts: [24, 37], quotes: [206, 206] },
-  { name: 'Set 3, first run', note: 'New messages. The fair score for the app as it is today', unseen: true, messages: 40, score: { supported: [96, 119], found: [80, 114], keptOut: [33, 38] }, facts: [28, 37], quotes: [205, 205] },
+  { name: 'Set 3, first run', note: 'New messages, before an independent review of the app', unseen: true, messages: 40, score: { supported: [96, 119], found: [80, 114], keptOut: [33, 38] }, facts: [28, 37], quotes: [205, 205] },
+  { name: 'Set 4, first run', note: 'New messages. The latest fair score. Some refusals were fixed after it', unseen: true, messages: 40, score: { supported: [89, 116], found: [79, 110], keptOut: [26, 37] }, facts: [27, 38], quotes: [194, 194] },
 ];
