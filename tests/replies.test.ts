@@ -153,7 +153,7 @@ describe('requests the Round 2 version missed or misread', () => {
     expect(analyze([{ id: 'm1', text: 'Budget is 20-25k.' }]).points.find((p) => p.key === 'budget')?.statement).toContain('20-25k');
   });
   it('points out words it could not sort', () => {
-    expect(analyze([{ id: 'm1', text: 'Need a website with a gallery, loyalty cards. It should play whale sounds.' }]).unread.map((u) => u.text)).toEqual(['loyalty cards', 'It should play whale sounds.']);
+    expect(analyze([{ id: 'm1', text: 'Need a website with a gallery, loyalty cards. It should play whale sounds.' }]).unread.map((u) => u.text)).toEqual(['It should play whale sounds.']);
   });
   it('finds nothing in nonsense', () => expect(analyze([{ id: 'm1', text: 'asdf qwer zxcv' }]).points).toEqual([]));
 });

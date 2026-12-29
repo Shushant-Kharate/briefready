@@ -44,25 +44,25 @@ export function splitSentences(messages: Message[]): Sentence[] {
 
 /** Phrases that contain a cue word but don't mean what the cue usually means. Blanked before checking. */
 const NOT_CUES =
-  /\b(?:no later than|not later than|sooner or later|don'?t forget(?: to)?|do not forget(?: to)?|can'?t live without|not only|no doubt|no problem|no rush|no worries|why not|later(?= this| in the (?:week|month))|bhool(?:na)? mat(?: jana| jaana)?|mat bhool(?:na|o)?|kyun nahi|nahi toh?|(?:aur )?kuch nahi|(?:koi )?jaldi nahi(?: hai)?|koi (?:baat|problem|dikkat|issue) nahi)\b/gi;
+  /\b(?:no later than|not later than|sooner or later|don'?t forget(?: to)?|do not forget(?: to)?|can'?t live without|not only|no doubt|no problem|no rush|no worries|why not|later(?= this| in the (?:week|month))|bhool(?:na)? mat(?: jana| jaana)?|mat bhool(?:na|o)?|kyun nahi|nahi toh?|(?:aur )?kuch nahi|(?:koi )?jaldi nahi(?: hai)?|(?:hai|h) ya nahi|kaam nahi kar(?: rah[aei](?: hai)?)?|(?:allow|diya|khult[aei](?: bhi)?|chalt[aei]|lagt[aei]|hot[aei]) nahi|nahi (?:diya|khult[aei]|chalt[aei]|lagt[aei]|hot[aei]|aat[aei])|koi (?:baat|problem|dikkat|issue) nahi)\b/gi;
 
 const HEDGE =
-  /\b(?:maybe|may be|perhaps|possibly|probably|might|not sure|unsure|don'?t know|do not know|undecided|haven'?t decided|someday|eventually|at some point|later|later on|in (?:the )?future|phase (?:2|two)|optional(?:ly)?|nice to have|would be (?:nice|good|great|cool)|thinking (?:of|about)|considering|ideally|if possible|shayad|baad (?:mein|me|main)|soch(?:enge| rahe| raha| rahi)|dekhenge|dekhte hain?|dekh lenge|ho sake|pata nahi|pakka nahi|sure nahi|confirm nahi|decide nahi|tay nahi|aage chal ?kar)\b/i;
+  /\b(?:maybe|may be|perhaps|possibly|probably|might|not sure|unsure|don'?t know|do not know|undecided|haven'?t decided|someday|eventually|at some point|later|later on|in (?:the )?future|phase (?:2|two)|optional(?:ly)?|nice to have|would be (?:nice|good|great|cool)|thinking (?:of|about)|considering|ideally|if possible|shayad|baad (?:mein|me|main)|soch(?:enge| rahe| raha| rahi)|dekhenge|dekhte hain?|dekh lenge|ho sake to?h?|(?<!\b(?:hai|h) )ya nahi|not compulsory|soch ?(?:ke|kar)? bata\w*|(?:mast|accha|badhiya|cute|nice) (?:rahega|lagega|hoga)|pata nahi|pakka nahi|sure nahi|confirm nahi|decide nahi|tay nahi|aage chal ?kar)\b/i;
 /** Weak hedges lose to a clear "no": "skip it, we can do it later" is still a no for this version. */
 const WEAK_HEDGE = /\b(?:later|later on|baad (?:mein|me|main)|in (?:the )?future|dekhenge|dekhte hain?|aage chal ?kar)\b/gi;
 /** These contain a "no" word but mean "undecided". */
 const UNSURE = /\b(?:not sure|don'?t know|do not know|haven'?t decided|(?:pata|pakka|sure|confirm|decide|tay) nahi)\b/gi;
 const CONDITION = /\b(?:if|unless|depending on|depends on|provided that|in case|agar)\b/i;
 /** Hindi "mat" (don't) needs a verb after it or nothing. Otherwise it is an English mat. */
-const MAT = "mat(?=\\s+(?:daalo|daal|rakho|rakh|dena|dijiye|karo|karna|kar|lagao|laga|banao|bana|dikhao|likhna|add karo|add karna|bhejna)\\b)|(?<!\\b(?:yoga|gym|floor|door|a|the|our|this) )mat(?=\\W*$)";
+const MAT = "mat(?=\\s+(?:daalo|daal|rakho|rakh|dena|dijiye|karo|karna|kar|lagao|laga|banao|bana|dikhao|likhna|add karo|add karna|bhejna|chhedo|chhedna|bolna|poochna|lena|lagwana|bechna|jodna)\\b)|(?<!\\b(?:yoga|gym|floor|door|a|the|our|this) )mat(?=\\W*$)";
 const NEGATION = new RegExp(
-  `\\b(?:don'?t|do not|does not|doesn'?t|no|not|never|none|skip|without|avoid|drop|remove|leave out|exclude|except|won'?t|cancel|nahi|${MAT}|na chahiye|rehne (?:do|doo|dena|dijiye)|hatao|hata (?:do|doo|dena)|nikaal (?:do|doo|dena)|bina)\\b`,
+  `\\b(?:don'?t|do not|does not|doesn'?t|no|not|never|none|skip|without|avoid|drop|remove|leave out|exclude|except|won'?t|cancel|nahi|${MAT}|na chahiye|rehne (?:do|doo|dena|dijiye)|chhod (?:do|doo|dena|dijiye)|hatao|hata (?:do|doo|dena)|nikaal (?:do|doo|dena)|bina)\\b`,
   'i',
 );
 /** A Hindi "no" comes after the thing it refuses, so it doesn't run on to the next item. */
 const HINDI_NO = new RegExp(`\\b(?:nahi|${MAT}|rehne|hatao|hata|nikaal)\\b`, 'i');
 const EXISTING =
-  /\b(?:already (?:have|has|got|had|using)|(?:had|have had) (?:a|an|the|our|one|some)|(?:cousin|friend|brother|sister|son|daughter|wife|husband|partner|colleague|someone|everyone|people) (?:says?|said|suggest(?:s|ed)|told|thinks?)|used to have|(?:old|current|existing|previous) (?:site|website|one|page) (?:has|had)|(?:their|competitor'?s?|other) (?:site|website|page)|(?:competitors?|others?) (?:have|has)|pehle se (?:hai|bana)|purani (?:site|website))\b/i;
+  /\b(?:already (?:have|has|got|had|using)|(?:had|have had) (?:a|an|the|our|one|some)|(?:cousin|friend|brother|sister|son|daughter|wife|husband|partner|colleague|someone|everyone|people) (?:says?|said|suggest(?:s|ed)|told|thinks?)|used to have|(?:old|current|existing|previous) (?:site|website|one|page) (?:has|had)|(?:their|competitor'?s?|other) (?:site|website|page)|(?:competitors?|others?) (?:have|has)|pehle se (?:hai|bana)|purani (?:site|website)|(?:aat[ei]|kart[aei]|let[aei]|det[aei]|bech[t][aei]|mangwat[ei]|chalat[ei]) (?:hai|hain|hu|hun|hoon|h))\b/i;
 const QUESTION_START =
   /^(?:and |so |also |but |then )?(?:can|could|would|will|is|are|do|does|did|should|shall|how|what|when|which|who|where|kya|kab|kitna)\b(?! (?:have|has|be|include|contain|show|look)\b)/i;
 export const REQUEST =
@@ -70,9 +70,9 @@ export const REQUEST =
 
 /** A clause that is only a cue ("maybe later", "not needed") describes the clause before it. */
 const NEGATIVE_TAIL =
-  /^\W*(?:(?:is|are|and|but|it'?s|we)\s+)*(?:not (?:needed|required|necessary|now|right now|for now|this time)|no need|don'?t need(?: (?:it|that|them))?|do not need(?: (?:it|that|them))?|nahi chahiye|(?:woh |wo |vo )?abhi nahi(?: chahiye)?|nahi|rehne (?:do|doo|dena)|zaroorat nahi(?: hai)?)(?: (?:for now|right now|now|yet|please|abhi))?\W*$/i;
+  /^\W*(?:(?:is|are|and|but|it'?s|we)\s+)*(?:not (?:needed|required|necessary|now|right now|for now|this time)|no need|don'?t need(?: (?:it|that|them))?|do not need(?: (?:it|that|them))?|nahi chahiye|(?:woh |wo |vo )?abhi nahi(?: chahiye)?|nahi|(?:par |lekin )?(?:hume|hame|mujhe|hum) (?:wo|woh|vo) nahi chahiye|(?:nahi )?rehne (?:do|doo|dena)|zaroorat nahi(?: hai)?)(?: (?:for now|right now|now|yet|please|abhi))?\W*$/i;
 const HEDGE_TAIL =
-  /^\W*(?:(?:is|are|and|but|so|we'?re|i'?m|that'?s|woh|wo|vo)\s+)*(?:maybe|perhaps|possibly|probably|later|later on|maybe later|not sure(?: yet)?|optional|if possible|nice to have|would be nice|(?:i |we )?doubt (?:it|that)|shayad|(?:shayad )?baad (?:mein|me|main)(?: dekhenge| dekhte hain?| sochenge)?|dekhenge|sochenge|pata nahi|ho sake to?h?)\W*$/i;
+  /^\W*(?:(?:is|are|and|but|so|we'?re|i'?m|that'?s|woh|wo|vo)\s+)*(?:maybe|perhaps|possibly|probably|later|later on|maybe later|not sure(?: yet)?|optional|if possible|nice to have|would be nice|(?:i |we )?doubt (?:it|that)|shayad|(?:shayad )?baad (?:mein|me|main)(?: dekhenge| dekhte hain?| sochenge)?|dekhenge|sochenge|soch ?(?:ke|kar)? bata\w*|pata nahi|not compulsory|agar (?:possible|ho sake|budget|time)\b.{0,24}|ho sake to?h?)\W*$/i;
 
 const BOUNDARY = new RegExp(
   [
@@ -85,7 +85,7 @@ const BOUNDARY = new RegExp(
     '(?<!\\bke)\\s(?=bina\\s)',
     '(?<=\\bke bina)\\s',
     // Hindi puts the verb last, so a new item can start right after it with no comma.
-    '(?<=\\b(?:chahiye|karo|daalo|lagao|banao|rakho|hatao|nahi|(?:kar|bana|daal|laga|rakh|hata|rehne) (?:do|doo|dena)))\\s+(?!(?:chahiye|hai|hain|hoga|hogi|ho|tha|thi|the|karo|karna|karni|kar|do|doo|dena|de|ki|ka|ke|ko|jo|jaldi|abhi|tak|bhi|to|toh|na|nahi|mein|me|please|yaar|sir|ji|bhai|rakho|daalo|lagao|banao|zaroori|zaroorat|pata|for|by|with|on|in)\\b)(?=\\S)',
+    '(?<=\\b(?:chahiye|karo|daalo|lagao|banao|rakho|hatao|nahi|(?:kar|bana|daal|laga|rakh|hata|rehne) (?:do|doo|dena)))\\s+(?!(?:chahiye|hai|hain|hoga|hogi|ho|tha|thi|the|karo|karna|karni|kar|do|doo|dena|de|ki|ka|ke|ko|jo|jaldi|abhi|tak|ya|bhi|hota|hoti|hote|to|toh|na|nahi|mein|me|please|yaar|sir|ji|bhai|rakho|daalo|lagao|banao|zaroori|zaroorat|pata|for|by|with|on|in)\\b)(?=\\S)',
   ].join('|'),
   'gi',
 );
@@ -174,6 +174,8 @@ export function readClauses(raw: string, inherited: Verdict | null = null): Clau
   // "Online ordering, maybe later": the cue sits after the thing it describes.
   for (let i = clauses.length - 1; i > 0; i -= 1) {
     const previous = clauses[i - 1];
+    // "The shop next door has GPS tracking, but we don't want that."
+    if (/\b(?:wo|woh|vo) nahi chahiye\W*$/i.test(clauses[i].text) && NEGATIVE_TAIL.test(clauses[i].text)) previous.firmness = 'requested';
     if (previous.firmness !== 'requested') continue;
     if (HEDGE_TAIL.test(clauses[i].text)) {
       previous.firmness = 'conditional';

@@ -30,6 +30,6 @@ export const MIXED_TUNING: Mixed[] = [
   { text: 'हमें योगा क्लास के लिए website चाहिए, online booking और UPI payment के साथ।', scope: ['site', 'booking', 'checkout'] },
   { text: 'Mera ek photo studio hai. Portfolio website chahiye, client login nahi chahiye, gallery must hai.', scope: ['site', 'gallery'], out: ['login'] },
   { text: 'Website ka kitna lagega? Menu, gallery aur contact form chahiye.', scope: ['menu', 'gallery', 'contact-form'], open: ['site'] },
-  { text: 'Site pe online ordering to chahiye hi chahiye, app abhi nahi banana.', scope: ['ordering'], out: ['app'] },
+  { text: 'Site pe online ordering to chahiye hi chahiye, app abhi nahi banana.', scope: ['site', 'ordering'], out: ['app'] },
   { text: 'Blog bhi nahi, gallery bhi nahi. Bas ek page ki site with map.', scope: ['site', 'map'], out: ['blog', 'gallery'] },
 ];

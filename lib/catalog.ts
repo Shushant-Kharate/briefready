@@ -34,15 +34,15 @@ export const FEATURES: Feature[] = [
   { key: 'whatsapp', statement: 'Add a link to WhatsApp', noun: 'a WhatsApp button', re: /\bwhats ?app(?: (?:button|link|chat|icon))?\b(?! (?:me|you|us|it|them|number is))/i, effect: 'A button that opens a chat. Small job.' },
   { key: 'contact-form', statement: 'Add a contact form', noun: 'a contact form', re: /\b(?:contact|enquiry|inquiry|feedback|lead|query) form\b/i, effect: 'Adds a form, spam protection and somewhere for messages to go.' },
   { key: 'gallery', statement: 'Add a photo gallery', noun: 'a photo gallery', re: /\b(?:photo |image |picture )?gallery\b|\bphotos? (?:section|page)\b/i, effect: 'Adds a gallery and the work of preparing photos.' },
-  { key: 'ordering', statement: 'Take orders on the site', noun: 'online ordering', re: /\b(?:online |food )?ordering(?: online| system)?\b|\bonline orders?\b|\border (?:[\w']+ ){0,3}online\b|\b(?:place|take|accept) (?:an |online |their )?orders?\b|\b(?:can|to|should|could) order\b|\border (?:kar|le|lena|lene|dena)\b/i, effect: 'Adds a basket, order handling and a way for the business to receive orders. Needs a new estimate.' },
+  { key: 'ordering', statement: 'Take orders on the site', noun: 'online ordering', re: /\b(?:online |food )?ordering(?: online| system)?\b|\bonline orders?\b|\border (?:[\w']+ ){0,3}online\b|\b(?:place|take|accept) (?:an |online |their )?orders?\b|\b(?:can|to|should|could) order\b|\border (?:kar|karke|kare|le|lena|lene|de|dena)\b/i, effect: 'Adds a basket, order handling and a way for the business to receive orders. Needs a new estimate.' },
   { key: 'checkout', statement: 'Add checkout and online payment', noun: 'online payment', re: /\bcheck-?out\b|\b(?:online |upi |card |accept |take )payments?\b|\bpayments? (?:online|gateway|option)\b|\bpay (?:\w+ )?online\b|\bpay (?:by|via|with|through|using) (?:upi|card|cards|gpay|google pay|phonepe|paytm|razorpay|net ?banking)\b|\b(?:razorpay|stripe|gpay|google pay|phonepe|paytm)\b|\bupi\b|\bshopping cart\b|\bpayment (?:bhi |ka )?(?:chahiye|daalo|lagao|lena)\b|\bpayment\b(?= (?:abhi |bhi )?(?:nahi|baad|mat|hatao|rehne)\b)/i, effect: 'Adds a payment provider, refunds and testing with real payments.' },
   { key: 'shop', statement: 'Sell products on the site', noun: 'an online shop', re: /\b(?:online (?:shop|store)|e-?commerce|sell (?:our |my )?products online|product catalog(?:ue)?)\b/i, effect: 'Adds product pages, stock and an order process.' },
-  { key: 'booking', statement: 'Take bookings on the site', noun: 'online booking', re: /\b(?:online |table |appointment |class |room |slot )?(?:bookings?|reservations?)(?: (?:system|form|page|calendar|option))?\b|\bbook (?:[\w']+ ){0,3}(?:tables?|appointments?|slots?|class(?:es)?|sessions?|rooms?|seats?|visits?|tickets?|online)\b|\b(?:schedule|reserve|make) (?:an? )?(?:appointments?|tables?)\b|\bappointments? (?:online|le|lena|book)\b|\bbook (?:kar|karna|karo)\b/i, effect: 'Adds a calendar, confirmations and a way to manage slots.' },
+  { key: 'booking', statement: 'Take bookings on the site', noun: 'online booking', re: /(?<!airbnb aur )(?!booking\.com)(?:\b(?:online |table |appointment |class |room |slot )?(?:bookings?|reservations?)(?: (?:system|form|page|calendar|option))?\b|\bbook (?:[\w']+ ){0,3}(?:tables?|appointments?|slots?|class(?:es)?|sessions?|rooms?|seats?|visits?|tickets?|online)\b|\b(?:schedule|reserve|make) (?:an? )?(?:appointments?|tables?)\b|\bappointments? (?:online|le|lena|book)\b|\bbook (?:kar|karna|karo)\b|\bbook now\b)/i, effect: 'Adds a calendar, confirmations and a way to manage slots.' },
   { key: 'blog', statement: 'Add a blog', noun: 'a blog', re: /\bblogs?\b|\bnews section\b/i, effect: 'Adds a way to write and publish posts.' },
   { key: 'login', statement: 'Add user login', noun: 'user login', re: /\blog-?ins?\b|\blog in\b|\bsign-?ups?\b(?! for)|\b(?:user|customer|member) accounts?\b/i, effect: 'Adds accounts, password resets and stored personal data.' },
   { key: 'admin', statement: 'Add an admin panel', noun: 'an admin panel', re: /\badmin (?:panel|page|dashboard|area)\b|\bdashboard\b|\bcms\b|\b(?:edit|update|change) (?:it |the (?:site|content|menu) |content |menu )?(?:my|our)sel(?:f|ves)\b/i, effect: 'Adds a private area for changing content.' },
   { key: 'map', statement: 'Show the location on a map', noun: 'a map', re: /\b(?:google )?maps?\b(?! ?out)/i, effect: 'A map embed. Small job.' },
-  { key: 'social', statement: 'Link to social media', noun: 'social media links', re: /\b(?:instagram|facebook|linkedin|social media)(?: (?:links?|feed|page|icons?))?\b/i, effect: 'Links are quick. A live feed needs extra setup.' },
+  { key: 'social', statement: 'Link to social media', noun: 'social media links', re: /\b(?:instagram|facebook|linkedin|social media)(?: (?:links?|feed|page|icons?))?\b(?! (?:jaisa|jaisi|jaise|style|se)\b)/i, effect: 'Links are quick. A live feed needs extra setup.' },
   { key: 'testimonials', statement: 'Show customer reviews', noun: 'customer reviews', re: /\btestimonials?\b|\b(?:customer |google )?reviews?\b/i, effect: 'Adds a reviews section and collecting the reviews.' },
   { key: 'about', statement: 'Add an About section', noun: 'an About section', re: /\babout(?: us| me)? (?:page|section)\b|\babout us\b|(?<=[,:] ?)about\b(?=\s*(?:,|and\b|&|aur\b|\.|$))/i, effect: 'Adds a section and its text.' },
   { key: 'services', statement: 'List the services', noun: 'a services section', re: /\bservices? (?:page|section|list)\b|\b(?:list|show) (?:of )?(?:our |my )?services\b|\bservices (?:dikhao|chahiye)\b|(?<=[,:] ?)(?:our )?services\b(?=\s*(?:,|and\b|&|aur\b|\.|$))/i, effect: 'Adds a section and its text.' },
@@ -193,7 +193,7 @@ export const DECISIONS: Decision[] = [
     short: 'Design reference',
     effect: 'Gives a starting point you can design against, and fewer rounds of changes.',
     options: [
-      { value: 'reference', statement: 'Follow the reference the client gave', re: /\b(?:similar to|just like|inspired by|same as|look like|looks like|website like|site like)\s+\S+|\b\S+ (?:jaisa|jaisi|jaise)\b|\bhttps?:\/\/\S+/i },
+      { value: 'reference', statement: 'Follow the reference the client gave', re: /\b(?:similar to|just like|inspired by|same as|look like|looks like|website like|site like)\s+\S+|\b\S+ (?:jaisa|jaisi)\b(?! (?:slot|booking|system|option|feature))|\b\S+ jaise (?:website|site|design|chahiye|banao)\b|\bhttps?:\/\/\S+/i },
     ],
   },
   {
@@ -222,7 +222,7 @@ export const DECISIONS: Decision[] = [
     effect: 'Puts a limit on unpaid changes after delivery.',
     options: [
       { value: 'rounds', statement: 'The number of change rounds is stated', re: /\b(?:one|two|three|\d+) (?:rounds?|revisions?)(?: of (?:changes|edits|revisions?))?\b/i },
-      { value: 'approver', statement: 'The person who approves it is named', re: /\b[\w']+ (?:will |has to |should )?(?:approves?|give (?:the )?(?:final )?approval)\b|\bapprove [\w']+ (?:karenge|karega|karegi)\b/i },
+      { value: 'approver', statement: 'The person who approves it is named', re: /\b(?!main\b|zz\b|i\b)[\w']+ (?:will |has to |should )?(?:approves?|give (?:the )?(?:final )?approval)\b|\bapprove [\w']+ (?:karenge|karega|karegi)\b/i },
     ],
   },
 ];

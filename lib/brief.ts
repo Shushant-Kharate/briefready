@@ -1,4 +1,5 @@
 import { nounHi, nounOf, spoken } from './analyze';
+import { isOwn } from './own-words';
 import type { Asked, Lang, Point } from './types';
 
 export type Question = { key: string; text: string; effect: string; priority: number };
@@ -74,6 +75,8 @@ export function buildBrief(points: Point[], format: 'text' | 'markdown', unread:
   const md = format === 'markdown';
   const h = (s: string) => (md ? `## ${s}` : `*${s}*`);
   const quote = (p: Point) => {
+    // A point in the client's own words already is the quote.
+    if (isOwn(p.key) && !p.edited) return '';
     const words = spoken(p);
     return words ? ` (client: “${words}”)` : p.added ? ' (added by me)' : '';
   };

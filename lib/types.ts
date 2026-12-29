@@ -59,6 +59,8 @@ export type Claim = {
   value?: string;
   /** The words are a "no" but the point is a fact, such as "I don't have a domain". */
   open?: string;
+  /** A fault the client reports. Asking "can you fix it?" is still asking for the fix. Rules only. */
+  sure?: boolean;
   source: 'rules' | 'ai';
 };
 
