@@ -40,7 +40,7 @@ The Round 2 version is tagged [`round-2`](https://github.com/Shushant-Kharate/br
 - Reads the words around each item to keep "maybe", "if", questions and refusals off the checklist. It misses some: see [Results](#results)
 - Keeps dates and budgets under "You decide" until the user agrees to them
 - Lists requests it has no name for in the client's own words, such as "per kg rate" or "holiday list"
-- Reads jobs on an existing site: what to fix, remove or leave alone
+- Reads jobs on an existing site: what to fix, remove or leave alone. It still misreads some of these
 - Puts sentences it can't sort under "We couldn't place this", for the user to place
 - Says so when the text doesn't look like a website request
 
@@ -133,7 +133,7 @@ How it was done: an AI assistant wrote the messages and the answers, and separat
 | 25 requests used while tuning, first run in Round 2 | 51 of 54 | 51 of 54 | 25 of 25 |
 | Both sets after fixes, Round 3 | 92 of 92 | 92 of 92 | 38 of 38 |
 
-The first row is the fairest number. These are small sets, written with an AI assistant and not collected from real clients.
+The first row is the fairest number, and it belongs to the Round 2 version. Today's version has had no new unseen English test. These are small sets, written with an AI assistant and not collected from real clients.
 
 **Usability.** A friend who tried the app said the phone screen was confusing, and that someone who isn't technical wouldn't understand it. AI agents playing such a user then found where people would get stuck. The first result was 8.4 screens long with 87 controls and no clear next step. It is now 2.2 screens with 29, split into four steps with one main button each. The agents also found that a list of pages was cut to one item, that "later" was shown as "no", and that a change of mind was hard to read. All three are fixed. One person is a very small test.
 
@@ -177,7 +177,7 @@ No environment variables are needed. To try Gemini mode, set `GEMINI_API_KEY`. `
 2. **Next month: more real messages.** The test sets were written by an AI assistant. The next one should come from working freelancers, with permission, and its first-run score will be published too.
 3. **In three months: more kinds of jobs.** App, design and video projects each need their own list of work and decisions. *For small studios that sell more than websites. Needs input from people who do that work.*
 4. **In three months: Marathi.** It shares its script with Hindi, so the reader can be reused. The words and refusals need a native speaker's review.
-5. **Later: shared briefs.** An optional account, so two people can work on one brief. This is the first step that needs a server and a privacy policy, so it comes last.
+5. **Later: shared briefs.** An optional account, so two people can work on one brief. It needs accounts and a full privacy policy, so it comes last.
 
 ## My role, and what a real user changed
 
