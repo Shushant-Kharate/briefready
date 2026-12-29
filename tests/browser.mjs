@@ -176,6 +176,18 @@ async function rough() {
   await page.getByRole('button', { name: 'Go back' }).click();
   assert.equal(await page.getByRole('textbox', { name: 'Client’s reply' }).inputValue(), 'ok thanks');
 
+  // A "no" the app can't read: it says so, and one tap leaves the point out.
+  await go(page, 'Reply');
+  await page.getByRole('textbox', { name: 'Client’s reply' }).fill('The gallery would only confuse our old customers.');
+  await page.getByRole('button', { name: 'See what changes' }).click();
+  await page.getByText('the app may have missed something').waitFor();
+  await page.getByRole('button', { name: /^Leave it out/ }).click();
+  await accessible(page, 'a reply with no change found');
+  await page.getByRole('button', { name: 'Yes, make this change' }).click();
+  assert.match(await list(page, 'excluded').innerText(), /Add a photo gallery/);
+  await page.getByRole('button', { name: 'Undo last change' }).click();
+  await go(page, 'Reply');
+
   // A second tab changes the brief. The first one must not write over it.
   const other = await context.newPage();
   await other.goto(url);

@@ -1,0 +1,2199 @@
+{
+ "quotes": [
+  218,
+  218
+ ],
+ "rows": [
+  {
+   "id": 1,
+   "text": "Namaste bhaiya, hamara homestay hai Chopta ke paas, 4 kamre hai. abhi sab booking phone pe aati hai aur MakeMyTrip wale bahut commission kaat lete hai. Apni website chahiye jisme kamro ki photo, rate aur aas paas ghumne ki jagah likhi ho. Booking ke liye bas enquiry form rakhna, direct payment nahi lena kyunki network yaha bahut kharab rehta hai. Budget 12 hazaar ke aas paas hai aur April me yatra shuru hone se pehle ho jaye to badhiya",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Take bookings on the site",
+     "label": "Requested",
+     "clientWords": [
+      "abhi sab booking phone pe aati hai aur MakeMyTrip wale bahut commission kaat lete hai",
+      "Booking ke liye bas enquiry form rakhna"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Apni website chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Add a contact form",
+     "label": "Requested",
+     "clientWords": [
+      "Booking ke liye bas enquiry form rakhna"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “kamro ki photo”",
+     "label": "Requested",
+     "clientWords": [
+      "jisme kamro ki photo"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “rate”",
+     "label": "Requested",
+     "clientWords": [
+      "rate aur aas paas ghumne ki jagah likhi ho"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “aas paas ghumne ki jagah likhi”",
+     "label": "Requested",
+     "clientWords": [
+      "rate aur aas paas ghumne ki jagah likhi ho"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Add checkout and online payment",
+     "label": "Excluded",
+     "clientWords": [
+      "direct payment nahi"
+     ]
+    }
+   ],
+   "unclear": [
+    {
+     "kind": "style",
+     "point": "Visual style: “badhiya” can mean different things",
+     "label": "Vague",
+     "clientWords": [
+      "Budget 12 hazaar ke aas paas hai aur April me yatra shuru hone se pehle ho jaye to badhiya"
+     ]
+    },
+    {
+     "kind": "budget",
+     "point": "Client mentioned 12 hazaar. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "Budget 12 hazaar ke aas paas hai aur April me yatra shuru hone se pehle ho jaye to badhiya"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Namaste bhaiya, hamara homestay hai Chopta ke paas, 4 kamre hai.",
+    "MakeMyTrip wale bahut commission kaat lete hai",
+    "lena"
+   ]
+  },
+  {
+   "id": 2,
+   "text": "bhai gym ki site pe sirf timing aur fees update karni hai",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Include “timing”",
+     "label": "Requested",
+     "clientWords": [
+      "bhai gym ki site pe sirf timing aur fees update karni hai"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “fees update”",
+     "label": "Requested",
+     "clientWords": [
+      "bhai gym ki site pe sirf timing aur fees update karni hai"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [],
+   "notSorted": []
+  },
+  {
+   "id": 3,
+   "text": "ram ram ji, tractor ke spare parts ki dukan hai sirsa me 1987 se. ek aisi site bana do jisme customer part ka photo dale aur hum whatsapp pe rate bata de. cart wart ka jhanjhat nahi chaiye",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "ek aisi site bana do"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Add a link to WhatsApp",
+     "label": "Requested",
+     "clientWords": [
+      "jisme customer part ka photo dale aur hum whatsapp pe rate bata de"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Include “cart wart”",
+     "label": "Excluded",
+     "clientWords": [
+      "cart wart ka jhanjhat nahi chaiye"
+     ]
+    }
+   ],
+   "unclear": [],
+   "notSorted": [
+    "ram ram ji, tractor ke spare parts ki dukan hai sirsa me 1987 se.",
+    "jisme customer part ka photo dale"
+   ]
+  },
+  {
+   "id": 4,
+   "text": "राधे राधे जी, हमारी गौशाला की website बनानी है जिसमें donation के लिए QR code और गायों की photos हों। 80G receipt अपने आप बने तो अच्छा, पर ज़रूरी नहीं। बजट पंद्रह हज़ार।",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "हमारी गौशाला की website बनानी है"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Take donations",
+     "label": "Requested",
+     "clientWords": [
+      "जिसमें donation के लिए QR code और गायों की photos हों"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “राधे राधे जी”",
+     "label": "Requested",
+     "clientWords": [
+      "राधे राधे जी"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “गायों की photos”",
+     "label": "Requested",
+     "clientWords": [
+      "जिसमें donation के लिए QR code और गायों की photos हों"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "budget",
+     "point": "Client mentioned पंद्रह हज़ार. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "बजट पंद्रह हज़ार"
+     ]
+    }
+   ],
+   "notSorted": [
+    "80G receipt अपने आप बने तो अच्छा, पर ज़रूरी नहीं।"
+   ]
+  },
+  {
+   "id": 5,
+   "text": "PG ki website banani h.. room ke rates dikhane chahiye kya? confuse hu",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "PG ki website banani"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “room ke rates dikhane”",
+     "label": "Requested",
+     "clientWords": [
+      "room ke rates dikhane chahiye"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [],
+   "notSorted": [
+    "confuse hu"
+   ]
+  },
+  {
+   "id": 6,
+   "text": "hiii makeup artist hu jammu se 💄 site chaiye pink theme me, bridal packages with price aur before after photos. booking ka advance UPI se le sakte h kya site pe? budget 8-10k",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "hiii makeup artist hu jammu se 💄 site chaiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “bridal packages”",
+     "label": "Requested",
+     "clientWords": [
+      "bridal packages with price aur before after photos"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “price”",
+     "label": "Requested",
+     "clientWords": [
+      "bridal packages with price aur before after photos"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “before after photos”",
+     "label": "Requested",
+     "clientWords": [
+      "bridal packages with price aur before after photos"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "feature",
+     "point": "Add checkout and online payment",
+     "label": "Question",
+     "clientWords": [
+      "booking ka advance UPI se le sakte h kya site pe"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Take bookings on the site",
+     "label": "Question",
+     "clientWords": [
+      "booking ka advance UPI se le sakte h kya site pe"
+     ]
+    },
+    {
+     "kind": "decision",
+     "point": "Customers pay online",
+     "label": "Question",
+     "clientWords": [
+      "booking ka advance UPI se le sakte h kya site pe"
+     ]
+    },
+    {
+     "kind": "budget",
+     "point": "Client mentioned 8-10k. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "budget 8-10k"
+     ]
+    }
+   ],
+   "notSorted": [
+    "pink theme me"
+   ]
+  },
+  {
+   "id": 7,
+   "text": "Cricket academy hai meerut me, 2 ground aur 5 coach. Dusri academy ki site pe live score aur player stats sab hai, hume itna sab nahi chahiye. Hume bas website chahiye jisme coaches ki profile, batch timing aur trial ke liye registration form ho. Registration pe 200 rs fees lete hai wo ground pe hi cash me lenge, online nahi. Summer camp 10 may se hai to april ke pehle hafte tak de dena. 15 hazaar se zyada nahi de paunga",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Hume bas website chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Add a registration form",
+     "label": "Requested",
+     "clientWords": [
+      "batch timing aur trial ke liye registration form ho"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “coaches ki profile”",
+     "label": "Requested",
+     "clientWords": [
+      "jisme coaches ki profile"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “batch timing”",
+     "label": "Requested",
+     "clientWords": [
+      "batch timing aur trial ke liye registration form ho"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "date",
+     "point": "Client wants april ke pehle hafte. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "Summer camp 10 may se hai to april ke pehle hafte tak de dena"
+     ]
+    },
+    {
+     "kind": "budget",
+     "point": "Client mentioned 15 hazaar. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "Registration pe 200 rs fees lete hai wo ground pe hi cash me lenge",
+      "15 hazaar se zyada nahi de paunga"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Cricket academy hai meerut me, 2 ground aur 5 coach.",
+    "Dusri academy ki site pe live score aur player stats sab hai, hume itna sab nahi chahiye.",
+    "online nahi"
+   ]
+  },
+  {
+   "id": 8,
+   "text": "आटा चक्की की website बनवानी है, home delivery वाला form भी चाहिए",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "आटा चक्की की website बनवानी है"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “home delivery वाला form”",
+     "label": "Requested",
+     "clientWords": [
+      "home delivery वाला form भी चाहिए"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [],
+   "notSorted": []
+  },
+  {
+   "id": 9,
+   "text": "Good morning. I am a practising CA, Lucknow. Meri firm ki website ka content purana ho gaya hai, GST rates aur due dates update karne hain. Design same rehne dijiye. Monthly basis pe charge bata dijiye.",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Meri firm ki website ka content purana ho gaya hai"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “GST rates”",
+     "label": "Requested",
+     "clientWords": [
+      "GST rates aur due dates update karne hain"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “due dates update karne”",
+     "label": "Requested",
+     "clientWords": [
+      "GST rates aur due dates update karne hain"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [],
+   "notSorted": [
+    "Design same rehne dijiye.",
+    "Monthly basis pe charge bata dijiye."
+   ]
+  },
+  {
+   "id": 10,
+   "text": "Hi, mai Pune me tiffin service chalati hu, roz ke 60 dabbe jaate hai. Mujhe website chahiye jaha weekly menu dikhe aur log monthly subscription le sake. Pehle socha tha app banwau par app rehne do, website hi theek hai. Customer ko din skip karne ka option bhi chahiye. Haan aur payment Razorpay se, mera account already bana hua hai. 30k tak kar sakti hu, do installment me. Kab tak ho jayega?",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "website hi theek hai",
+      "Mujhe website chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Show the menu",
+     "label": "Requested",
+     "clientWords": [
+      "jaha weekly menu dikhe aur log monthly subscription le sake"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Add checkout and online payment",
+     "label": "Requested",
+     "clientWords": [
+      "Haan aur payment Razorpay se"
+     ]
+    },
+    {
+     "kind": "decision",
+     "point": "Customers pay online",
+     "label": "Requested",
+     "clientWords": [
+      "Haan aur payment Razorpay se"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “do installment”",
+     "label": "Requested",
+     "clientWords": [
+      "do installment me"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Include “skip karne ka option”",
+     "label": "Excluded",
+     "clientWords": [
+      "skip karne ka option bhi chahiye"
+     ]
+    }
+   ],
+   "unclear": [
+    {
+     "kind": "budget",
+     "point": "Client mentioned 30k. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "30k tak kar sakti hu"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Hi, mai Pune me tiffin service chalati hu, roz ke 60 dabbe jaate hai.",
+    "log monthly subscription le sake",
+    "Pehle socha tha app banwau par app rehne do",
+    "Customer ko din",
+    "Kab tak ho jayega?"
+   ]
+  },
+  {
+   "id": 11,
+   "text": "tent house ka ek page, number aur photos bas. kal tak hoga??",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a single page",
+     "label": "Requested",
+     "clientWords": [
+      "tent house ka ek page"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “number”",
+     "label": "Requested",
+     "clientWords": [
+      "number aur photos bas"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “photos”",
+     "label": "Requested",
+     "clientWords": [
+      "number aur photos bas"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "date",
+     "point": "Client wants kal. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "kal tak hoga"
+     ]
+    }
+   ],
+   "notSorted": []
+  },
+  {
+   "id": 12,
+   "text": "Solar panel लगाने का काम है जोधपुर में। Website बनवानी है जिसमें एक calculator हो, बिजली bill डालो तो कितने kW लगेगा बता दे। एक company 35 हज़ार माँग रही थी, मेरा budget 20 हज़ार है।",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Website बनवानी है"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “calculator”",
+     "label": "Requested",
+     "clientWords": [
+      "जिसमें एक calculator हो"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "budget",
+     "point": "Client mentioned 35 हज़ार. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "एक company 35 हज़ार माँग रही थी"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Solar panel लगाने का काम है जोधपुर में।",
+    "बिजली bill डालो तो कितने kW लगेगा बता दे।",
+    "मेरा budget 20 हज़ार है।"
+   ]
+  },
+  {
+   "id": 13,
+   "text": "Hey! Wedding photographer hu, Udaipur based. Portfolio site redesign karwani hai, purani 2019 me banwayi thi. Mobile pe theek se dikhni chahiye. Videos bhi daalne hain shayad, abhi sure nahi. March end tak live chahiye.",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Portfolio site redesign karwani hai"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “Mobile pe theek se”",
+     "label": "Requested",
+     "clientWords": [
+      "Mobile pe theek se dikhni chahiye"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "feature",
+     "point": "Show a video",
+     "label": "Conditional",
+     "clientWords": [
+      "Videos bhi daalne hain shayad"
+     ]
+    },
+    {
+     "kind": "date",
+     "point": "Client wants March end. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "March end tak live chahiye"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Wedding photographer hu, Udaipur based.",
+    "purani 2019 me banwayi thi",
+    "abhi sure nahi"
+   ]
+  },
+  {
+   "id": 14,
+   "text": "Bhai saab, lakdi ki nakkashi ka kaam hai Saharanpur me, 3 peedhi se. Bhatije ne Wix pe site banayi thi wo ab mil nahi raha to password bhi nahi hai. Pehle socha tha sirf login recover kara lu par ab lagta hai nayi hi bana do. Purani site ke photo utha lena. Enquiry email pe nahi aani chahiye, mai email dekhta hi nahi, WhatsApp pe aaye. Export wale customer bhi hai to shayad dollar me rate dikhana pade, wo baad me sochenge",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Include “aani”",
+     "label": "Requested",
+     "clientWords": [
+      "aani chahiye"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Excluded",
+     "clientWords": [
+      "Bhatije ne Wix pe site banayi thi wo ab mil nahi"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “Enquiry email”",
+     "label": "Excluded",
+     "clientWords": [
+      "Enquiry email pe nahi"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “mai email dekhta hi”",
+     "label": "Excluded",
+     "clientWords": [
+      "mai email dekhta hi nahi"
+     ]
+    }
+   ],
+   "unclear": [
+    {
+     "kind": "feature",
+     "point": "Add user login",
+     "label": "Conditional",
+     "clientWords": [
+      "Pehle socha tha sirf login recover kara lu par ab lagta hai nayi hi bana do"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Add a link to WhatsApp",
+     "label": "Conditional",
+     "clientWords": [
+      "WhatsApp pe aaye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “Export wale customer bhi hai to shayad dollar me rate dikhana pade”",
+     "label": "Conditional",
+     "clientWords": [
+      "Export wale customer bhi hai to shayad dollar me rate dikhana pade"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Bhai saab, lakdi ki nakkashi ka kaam hai Saharanpur me, 3 peedhi se.",
+    "raha to password bhi nahi hai",
+    "Purani site ke photo utha lena.",
+    "wo baad me sochenge"
+   ]
+  },
+  {
+   "id": 15,
+   "text": "Jyotish ke liye website banwani hai, online payment mat dalna usme",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Jyotish ke liye website banwani hai"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Add checkout and online payment",
+     "label": "Excluded",
+     "clientWords": [
+      "online payment mat dalna"
+     ]
+    },
+    {
+     "kind": "decision",
+     "point": "Customers pay online",
+     "label": "Excluded",
+     "clientWords": [
+      "online payment mat dalna"
+     ]
+    }
+   ],
+   "unclear": [],
+   "notSorted": [
+    "usme"
+   ]
+  },
+  {
+   "id": 16,
+   "text": "flats ki listing wali webiste banwani hai, filter ho budget aur bhk ke hisab se. mere buyers 50 lakh se 1.5cr wale hote h. Login signup nahi, log bhaag jate hai. 1 month me ready ho jaye",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "flats ki listing wali webiste banwani hai"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “flats ki listing”",
+     "label": "Requested",
+     "clientWords": [
+      "flats ki listing wali webiste banwani hai"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “bhk ke hisab se”",
+     "label": "Requested",
+     "clientWords": [
+      "filter ho budget aur bhk ke hisab se"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Add user login",
+     "label": "Excluded",
+     "clientWords": [
+      "Login signup nahi",
+      "Login signup nahi"
+     ]
+    }
+   ],
+   "unclear": [
+    {
+     "kind": "date",
+     "point": "Client wants 1 month. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "1 month me ready ho jaye"
+     ]
+    },
+    {
+     "kind": "budget",
+     "point": "Client mentioned 50 lakh. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "mere buyers 50 lakh se 1.5cr wale hote h"
+     ]
+    }
+   ],
+   "notSorted": [
+    "filter ho budget",
+    "log bhaag jate hai"
+   ]
+  },
+  {
+   "id": 17,
+   "text": "नमस्कार, मैं सीहोर ज़िले की एक ग्राम पंचायत का सरपंच हूँ। गाँव की website बनवानी है जिसमें सरकारी योजनाओं की जानकारी, ग्राम सभा की तारीख और शिकायत दर्ज करने का form हो। Mobile पर जल्दी खुलनी चाहिए क्योंकि यहाँ internet slow है। English version की ज़रूरत नहीं है। पंचायत से 10 हज़ार तक pass हो सकता है, bill देना पड़ेगा। 26 जनवरी को उद्घाटन करना चाहते हैं।",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "गाँव की website बनवानी है"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “सरकारी योजनाओं की जानकारी”",
+     "label": "Requested",
+     "clientWords": [
+      "जिसमें सरकारी योजनाओं की जानकारी"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “ग्राम सभा की तारीख”",
+     "label": "Requested",
+     "clientWords": [
+      "ग्राम सभा की तारीख और शिकायत दर्ज करने का form हो"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “शिकायत दर्ज करने का form”",
+     "label": "Requested",
+     "clientWords": [
+      "ग्राम सभा की तारीख और शिकायत दर्ज करने का form हो"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Fix: “क्योंकि यहाँ internet slow है।”",
+     "label": "Requested",
+     "clientWords": [
+      "क्योंकि यहाँ internet slow है"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “bill देना पड़ेगा”",
+     "label": "Requested",
+     "clientWords": [
+      "bill देना पड़ेगा"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Offer the site in more than one language",
+     "label": "Excluded",
+     "clientWords": [
+      "English version की ज़रूरत नहीं है"
+     ]
+    }
+   ],
+   "unclear": [
+    {
+     "kind": "style",
+     "point": "Timing: “जल्दी” can mean different things",
+     "label": "Vague",
+     "clientWords": [
+      "Mobile पर जल्दी खुलनी चाहिए"
+     ]
+    },
+    {
+     "kind": "date",
+     "point": "Client wants 26 जनवरी. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "26 जनवरी को उद्घाटन करना चाहते हैं"
+     ]
+    },
+    {
+     "kind": "budget",
+     "point": "Client mentioned 10 हज़ार. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "पंचायत से 10 हज़ार तक pass हो सकता है"
+     ]
+    }
+   ],
+   "notSorted": [
+    "नमस्कार, मैं सीहोर ज़िले की एक ग्राम पंचायत का सरपंच हूँ।"
+   ]
+  },
+  {
+   "id": 18,
+   "text": "yaar comedian hu, open mic se ab ticketed shows karta hu. ek site chahiye upcoming shows ki list wali jo mai khud update kar saku. tickets bookmyshow pe hi bikenge so uska link kaafi hai 😅 5-7k max",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "ek site chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “upcoming shows ki list wali jo mai khud update kar saku”",
+     "label": "Requested",
+     "clientWords": [
+      "upcoming shows ki list wali jo mai khud update kar saku"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "budget",
+     "point": "Client mentioned 5-7k. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "tickets bookmyshow pe hi bikenge so uska link kaafi hai 😅 5-7k max"
+     ]
+    }
+   ],
+   "notSorted": [
+    "yaar comedian hu, open mic se ab ticketed shows karta hu."
+   ]
+  },
+  {
+   "id": 19,
+   "text": "Need ek simple portfolio site, publications list aur CV download ke saath",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Need ek simple portfolio site"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “publications list”",
+     "label": "Requested",
+     "clientWords": [
+      "publications list aur CV download ke saath"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “CV download”",
+     "label": "Requested",
+     "clientWords": [
+      "publications list aur CV download ke saath"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "style",
+     "point": "Size of the job: “simple” can mean different things",
+     "label": "Vague",
+     "clientWords": [
+      "Need ek simple portfolio site"
+     ]
+    }
+   ],
+   "notSorted": []
+  },
+  {
+   "id": 20,
+   "text": "bhai sahab bakri palan ka kaam hai nagaur jile me, sirohi aur barbari nasal rakhte hai. youtube channel pe 22 hazaar subscriber hai to log phone kar kar ke rate puchte rehte hai pareshan ho gaya. ek website bana do jisme har bakri ka photo, umar, wajan aur rate ho aur bikne ke baad sold likh saku. bakra eid se 2 mahine pehle chalu honi chaiye. english me mat banana, sab hindi me ho",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "ek website bana do"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “har bakri ka photo”",
+     "label": "Requested",
+     "clientWords": [
+      "jisme har bakri ka photo"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “umar”",
+     "label": "Requested",
+     "clientWords": [
+      "umar"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “wajan”",
+     "label": "Requested",
+     "clientWords": [
+      "wajan aur rate ho aur bikne ke baad sold likh saku"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “rate”",
+     "label": "Requested",
+     "clientWords": [
+      "wajan aur rate ho aur bikne ke baad sold likh saku"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “bikne ke baad sold likh saku”",
+     "label": "Requested",
+     "clientWords": [
+      "wajan aur rate ho aur bikne ke baad sold likh saku"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Include “english”",
+     "label": "Excluded",
+     "clientWords": [
+      "english me mat banana"
+     ]
+    }
+   ],
+   "unclear": [
+    {
+     "kind": "date",
+     "point": "Client wants eid. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "bakra eid se 2 mahine pehle chalu honi chaiye"
+     ]
+    },
+    {
+     "kind": "budget",
+     "point": "Client mentioned 22 hazaar. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "youtube channel pe 22 hazaar subscriber hai to log phone kar kar ke rate puchte rehte hai pareshan ho gaya"
+     ]
+    }
+   ],
+   "notSorted": [
+    "bhai sahab bakri palan ka kaam hai nagaur jile me, sirohi aur barbari nasal rakhte hai.",
+    "sab hindi me ho"
+   ]
+  },
+  {
+   "id": 21,
+   "text": "सर, हमारे school की पुरानी website में principal का message और photo बदलना है, मैं नई principal हूँ। Admission form भी online करवाना है, 1 मार्च से पहले।",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Add a registration form",
+     "label": "Requested",
+     "clientWords": [
+      "Admission form भी online करवाना है"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "date",
+     "point": "Client wants 1 मार्च से पहले. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "1 मार्च से पहले"
+     ]
+    }
+   ],
+   "notSorted": [
+    "सर, हमारे school की पुरानी website में principal का message और photo बदलना है, मैं नई principal हूँ।"
+   ]
+  },
+  {
+   "id": 22,
+   "text": "Marble ka wholesale hai Kishangarh me. English aur Hindi dono me website chahiye, product catalogue ke sath. Price mat likhna kahin bhi, roz badalte hai. 40 hazaar tak ka kaam ho to batao",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "English aur Hindi dono me website chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Sell products on the site",
+     "label": "Requested",
+     "clientWords": [
+      "product catalogue ke sath"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Offer the site in more than one language",
+     "label": "Requested",
+     "clientWords": [
+      "English aur Hindi dono me website chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Show the products",
+     "label": "Requested",
+     "clientWords": [
+      "product catalogue ke sath"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Include “Price mat likhna kahin”",
+     "label": "Excluded",
+     "clientWords": [
+      "Price mat likhna kahin bhi"
+     ]
+    }
+   ],
+   "unclear": [
+    {
+     "kind": "budget",
+     "point": "Client mentioned 40 hazaar. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "40 hazaar tak ka kaam ho to batao"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Marble ka wholesale hai Kishangarh me.",
+    "roz badalte hai"
+   ]
+  },
+  {
+   "id": 23,
+   "text": "google pe hamari site dikhti hi nahi, theek kar doge? 5k tak dunga",
+   "confirmed": [],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Excluded",
+     "clientWords": [
+      "google pe hamari site dikhti hi nahi"
+     ]
+    }
+   ],
+   "unclear": [
+    {
+     "kind": "budget",
+     "point": "Client mentioned 5k. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "5k tak dunga"
+     ]
+    }
+   ],
+   "notSorted": [
+    "theek kar doge"
+   ]
+  },
+  {
+   "id": 24,
+   "text": "Assalamualaikum bhai, Hyderabad me catering ka kaam hai apna, shaadi valima ke orders lete. Website hona jisme menu packages per plate ke hisaab se dikhna, guest count dalo to total nikal aaye. Gallery bhi hona. Customer reviews ka mai soch raha, abhi Google pe 4.6 rating hai wahi dikha sakte kya? Ramzan ke pehle chalu kardo, bajat 28 hazaar tak hai",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Website hona"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Show the menu",
+     "label": "Requested",
+     "clientWords": [
+      "jisme menu packages per plate ke hisaab se dikhna"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Add a photo gallery",
+     "label": "Requested",
+     "clientWords": [
+      "Gallery bhi hona"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “guest count dalo to total nikal”",
+     "label": "Requested",
+     "clientWords": [
+      "guest count dalo to total nikal aaye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “Ramzan ke pehle chalu kardo”",
+     "label": "Requested",
+     "clientWords": [
+      "Ramzan ke pehle chalu kardo"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "feature",
+     "point": "Show customer reviews",
+     "label": "Conditional",
+     "clientWords": [
+      "Customer reviews ka mai soch raha"
+     ]
+    },
+    {
+     "kind": "budget",
+     "point": "Client mentioned 28 hazaar. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "bajat 28 hazaar tak hai"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Assalamualaikum bhai, Hyderabad me catering ka kaam hai apna, shaadi valima ke orders lete.",
+    "abhi Google pe 4.6 rating hai wahi dikha sakte kya"
+   ]
+  },
+  {
+   "id": 25,
+   "text": "Hello, hamari housing society (124 flats) ke liye website chahiye. Notice board aur complaint form zaroori hai. Maintenance payment online karna hai ya nahi, ye AGM me decide hoga. Committee ne 25,000 approve kiya hai.",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "ke liye website chahiye"
+     ]
+    },
+    {
+     "kind": "decision",
+     "point": "The person who approves it is named",
+     "label": "Requested",
+     "clientWords": [
+      "000 approve kiya hai"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “hamari housing society”",
+     "label": "Requested",
+     "clientWords": [
+      "hamari housing society"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “124 flats”",
+     "label": "Requested",
+     "clientWords": [
+      "124 flats"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “Notice board”",
+     "label": "Requested",
+     "clientWords": [
+      "Notice board aur complaint form zaroori hai"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “complaint form”",
+     "label": "Requested",
+     "clientWords": [
+      "Notice board aur complaint form zaroori hai"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “Committee ne 25”",
+     "label": "Requested",
+     "clientWords": [
+      "Committee ne 25"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "feature",
+     "point": "Add checkout and online payment",
+     "label": "Conditional",
+     "clientWords": [
+      "Maintenance payment online karna hai ya nahi"
+     ]
+    }
+   ],
+   "notSorted": [
+    "ye AGM me decide hoga"
+   ]
+  },
+  {
+   "id": 26,
+   "text": "मेहंदी की photos Instagram पर हैं, अब website भी चाहिए, नवंबर से पहले",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "अब website भी चाहिए"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Link to social media",
+     "label": "Requested",
+     "clientWords": [
+      "मेहंदी की photos Instagram पर हैं"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "date",
+     "point": "Client wants नवंबर से पहले. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "नवंबर से पहले"
+     ]
+    }
+   ],
+   "notSorted": []
+  },
+  {
+   "id": 27,
+   "text": "Hello ji, Rishikesh se yoga teacher. Mere foreign students zyada hai isliye website English me chahiye, thoda calm aur peaceful look. 200 hour teacher training course ki detail, batch dates aur application form hona chahiye. Blog likhne ka time nahi milta toh blog mat rakhiye. Video classes bechne ka plan hai but wo next year dekhenge, abhi kuch decide nahi hai. Pehla batch 3 March ko hai, uske 3 week pehle site live chahiye",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Mere foreign students zyada hai isliye website English me chahiye",
+      "uske 3 week pehle site live chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Add a registration form",
+     "label": "Requested",
+     "clientWords": [
+      "batch dates aur application form hona chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “thoda calm”",
+     "label": "Requested",
+     "clientWords": [
+      "thoda calm aur peaceful look"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “200 hour teacher training course ki detail”",
+     "label": "Requested",
+     "clientWords": [
+      "200 hour teacher training course ki detail"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “batch dates”",
+     "label": "Requested",
+     "clientWords": [
+      "batch dates aur application form hona chahiye"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "feature",
+     "point": "Add a blog",
+     "label": "Conditional",
+     "clientWords": [
+      "Blog likhne ka time nahi",
+      "milta toh blog mat rakhiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Show a video",
+     "label": "Conditional",
+     "clientWords": [
+      "Video classes bechne ka plan hai"
+     ]
+    },
+    {
+     "kind": "date",
+     "point": "Client wants 3 March. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "Pehla batch 3 March ko hai"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Hello ji, Rishikesh se yoga teacher.",
+    "peaceful look",
+    "but wo next year dekhenge",
+    "abhi kuch decide nahi hai"
+   ]
+  },
+  {
+   "id": 28,
+   "text": "Namaste, Indore me dental clinic hai mera. Ek website banwani hai - treatments ki list, doctor ka intro, location map. Online consultation hum nahi karte toh wo mat dalna. Budget around 18-20k.",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Ek website banwani hai"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Show the location on a map",
+     "label": "Requested",
+     "clientWords": [
+      "location map"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “treatments ki list”",
+     "label": "Requested",
+     "clientWords": [
+      "treatments ki list"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “doctor ka intro”",
+     "label": "Requested",
+     "clientWords": [
+      "doctor ka intro"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Include “Online consultation hum”",
+     "label": "Excluded",
+     "clientWords": [
+      "Online consultation hum nahi"
+     ]
+    }
+   ],
+   "unclear": [
+    {
+     "kind": "budget",
+     "point": "Client mentioned 18-20k. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "Budget around 18-20k"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Namaste, Indore me dental clinic hai mera.",
+    "karte toh wo mat dalna"
+   ]
+  },
+  {
+   "id": 29,
+   "text": "bike rental ki website chahiye 15 april se pehle, kitna loge?",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "bike rental ki website chahiye"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "date",
+     "point": "Client wants 15 april se pehle. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "15 april se pehle"
+     ]
+    }
+   ],
+   "notSorted": [
+    "kitna loge"
+   ]
+  },
+  {
+   "id": 30,
+   "text": "सर Patna में BPSC की coaching है, करीब 350 बच्चे। पुरानी website में सिर्फ address और phone है। अब उसमें test series add करनी है जहाँ बच्चे online paper दें और rank तुरंत दिखे। Login mobile OTP से हो। Video lecture YouTube पर ही रहेंगे, website पर नहीं चाहिए। Design भी थोड़ा modern कर दीजिए। Budget 45000 है, पर काम अच्छा हुआ तो 5000 और दे दूँगा। अगला batch 15 फ़रवरी से है, उससे पहले चाहिए।",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Add user login",
+     "label": "Requested",
+     "clientWords": [
+      "Login mobile OTP से हो"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “अब उसमें test series add करनी है जहाँ बच्चे online paper दें”",
+     "label": "Requested",
+     "clientWords": [
+      "अब उसमें test series add करनी है जहाँ बच्चे online paper दें और rank तुरंत दिखे"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “rank तुरंत”",
+     "label": "Requested",
+     "clientWords": [
+      "अब उसमें test series add करनी है जहाँ बच्चे online paper दें और rank तुरंत दिखे"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “Design भी थोड़ा modern”",
+     "label": "Requested",
+     "clientWords": [
+      "Design भी थोड़ा modern कर दीजिए"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “काम अच्छा हुआ तो 5000”",
+     "label": "Requested",
+     "clientWords": [
+      "पर काम अच्छा हुआ तो 5000 और दे दूँगा"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “दे दूँगा”",
+     "label": "Requested",
+     "clientWords": [
+      "पर काम अच्छा हुआ तो 5000 और दे दूँगा"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Conditional",
+     "clientWords": [
+      "पुरानी website में सिर्फ address और phone है"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Show a video",
+     "label": "Conditional",
+     "clientWords": [
+      "Video lecture YouTube पर ही रहेंगे"
+     ]
+    },
+    {
+     "kind": "style",
+     "point": "Timing: “तुरंत” can mean different things",
+     "label": "Vague",
+     "clientWords": [
+      "अब उसमें test series add करनी है जहाँ बच्चे online paper दें और rank तुरंत दिखे"
+     ]
+    },
+    {
+     "kind": "date",
+     "point": "Client wants 15 फ़रवरी. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "अगला batch 15 फ़रवरी से है"
+     ]
+    },
+    {
+     "kind": "style",
+     "point": "Visual style: “अच्छा” can mean different things",
+     "label": "Vague",
+     "clientWords": [
+      "Design भी थोड़ा modern कर दीजिए",
+      "पर काम अच्छा हुआ तो 5000 और दे दूँगा"
+     ]
+    },
+    {
+     "kind": "budget",
+     "point": "Client mentioned 45000. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "Budget 45000 है"
+     ]
+    }
+   ],
+   "notSorted": [
+    "सर Patna में BPSC की coaching है, करीब 350 बच्चे।",
+    "phone है।",
+    "website पर नहीं चाहिए।",
+    "उससे पहले चाहिए।"
+   ]
+  },
+  {
+   "id": 31,
+   "text": "Dr. hu, veterinary clinic Raipur. website already hai wordpress pe, usme emergency number sabse upar karna hai aur ek page vaccination schedule ka add karna h. hosting 12 feb ko expire ho rahi hai usse pehle kar do",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Show events or a timetable",
+     "label": "Requested",
+     "clientWords": [
+      "usme emergency number sabse upar karna hai aur ek page vaccination schedule ka add karna h"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “emergency number sabse upar”",
+     "label": "Requested",
+     "clientWords": [
+      "usme emergency number sabse upar karna hai aur ek page vaccination schedule ka add karna h"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "date",
+     "point": "Client wants 12 feb. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "hosting 12 feb ko expire ho rahi hai usse pehle kar do"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Dr. hu, veterinary clinic Raipur.",
+    "website already hai wordpress pe"
+   ]
+  },
+  {
+   "id": 32,
+   "text": "Sir meri kavitaon ka ek blog bana dijiye, budget 3000 hai bas",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Add a blog",
+     "label": "Requested",
+     "clientWords": [
+      "Sir meri kavitaon ka ek blog bana dijiye"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "budget",
+     "point": "Client mentioned 3000. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "budget 3000 hai bas"
+     ]
+    }
+   ],
+   "notSorted": []
+  },
+  {
+   "id": 33,
+   "text": "Sir my father is weaver, Sambalpuri saree banate hai Bargarh Odisha me. Abhi dealer ko sasta me dena padta hai isliye online bechna hai. Online store chahiye, saree ke sath weaver ki story bhi dikhe. Payment gateway aur COD dono. nahi COD hata do, return bahut aayega. International shipping possible hai kya, agar cost zyada na ho to? Starting me 20 saree hi dalenge. Budget Rs 22000, scheme ka paisa mila hai.",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Online store chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Sell products on the site",
+     "label": "Requested",
+     "clientWords": [
+      "Online store chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Add checkout and online payment",
+     "label": "Requested",
+     "clientWords": [
+      "Payment gateway aur COD dono"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “saree”",
+     "label": "Requested",
+     "clientWords": [
+      "saree ke sath weaver ki story bhi dikhe"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “weaver ki story”",
+     "label": "Requested",
+     "clientWords": [
+      "saree ke sath weaver ki story bhi dikhe"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "decision",
+     "point": "Customers pay on delivery or pickup",
+     "label": "Conflict",
+     "clientWords": [
+      "Payment gateway aur COD dono",
+      "Payment gateway aur COD dono",
+      "COD hata do"
+     ]
+    },
+    {
+     "kind": "style",
+     "point": "Cost: “sasta” can mean different things",
+     "label": "Vague",
+     "clientWords": [
+      "Abhi dealer ko sasta me dena padta hai isliye online bechna hai"
+     ]
+    },
+    {
+     "kind": "budget",
+     "point": "Client mentioned Rs 22000. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "Budget Rs 22000"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Sir my father is weaver, Sambalpuri saree banate hai Bargarh Odisha me.",
+    "return bahut aayega",
+    "International shipping possible hai kya, agar cost zyada na ho to?",
+    "Starting me 20 saree hi dalenge.",
+    "scheme ka paisa mila hai"
+   ]
+  },
+  {
+   "id": 34,
+   "text": "भैया शहद और लीची का काम है मुज़फ़्फ़रपुर में। Website पर बस product photos, rate और WhatsApp button चाहिए। Online payment और courier tracking अभी नहीं, पहले order आने दो। मई से पहले बना देना",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Add a link to WhatsApp",
+     "label": "Requested",
+     "clientWords": [
+      "rate और WhatsApp button चाहिए"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Website पर बस product photos"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “product photos”",
+     "label": "Requested",
+     "clientWords": [
+      "Website पर बस product photos"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “rate”",
+     "label": "Requested",
+     "clientWords": [
+      "rate और WhatsApp button चाहिए"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Add checkout and online payment",
+     "label": "Excluded",
+     "clientWords": [
+      "Online payment और courier tracking अभी नहीं"
+     ]
+    },
+    {
+     "kind": "decision",
+     "point": "Customers pay online",
+     "label": "Excluded",
+     "clientWords": [
+      "Online payment और courier tracking अभी नहीं"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “courier tracking”",
+     "label": "Excluded",
+     "clientWords": [
+      "Online payment और courier tracking अभी नहीं"
+     ]
+    }
+   ],
+   "unclear": [
+    {
+     "kind": "date",
+     "point": "Client wants मई से पहले. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "मई से पहले बना देना"
+     ]
+    }
+   ],
+   "notSorted": [
+    "भैया शहद और लीची का काम है मुज़फ़्फ़रपुर में।",
+    "पहले order आने दो।"
+   ]
+  },
+  {
+   "id": 35,
+   "text": "sat sri akal ji, driving school ki website chahiye jisme log slot book kar sake. course fees 6500 hai wo likh dena. aur ladies ke liye lady trainer hai, ye upar hi highlight karna",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "driving school ki website chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Take bookings on the site",
+     "label": "Requested",
+     "clientWords": [
+      "jisme log slot book kar sake"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “sat sri akal ji”",
+     "label": "Requested",
+     "clientWords": [
+      "sat sri akal ji"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “course fees 6500”",
+     "label": "Requested",
+     "clientWords": [
+      "course fees 6500 hai wo likh dena"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “ye upar hi highlight”",
+     "label": "Requested",
+     "clientWords": [
+      "ye upar hi highlight karna"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [],
+   "notSorted": [
+    "ladies ke liye lady trainer hai"
+   ]
+  },
+  {
+   "id": 36,
+   "text": "Hi, clinic website chahiye with online appointment booking. Blog abhi nahi chahiye",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "clinic website chahiye with online appointment booking"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Take bookings on the site",
+     "label": "Requested",
+     "clientWords": [
+      "clinic website chahiye with online appointment booking"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Add a blog",
+     "label": "Excluded",
+     "clientWords": [
+      "Blog abhi nahi chahiye"
+     ]
+    }
+   ],
+   "unclear": [],
+   "notSorted": []
+  },
+  {
+   "id": 37,
+   "text": "Hey, hum college students ka ek blood donation group hai Nagpur me, WhatsApp pe 900+ donors hai. Ek website chahiye jaha donor register kare aur jisko blood chahiye wo city aur blood group se search kar sake. Donor ka phone number publicly show nahi karna, privacy issue hai, request hamare paas aaye bas. Admin panel chahiye taaki hum donors ko verify kar sake. We are non profit so budget sirf 5-6k hai, sorry 🙏 World Blood Donor Day 14 June ko hai, tab launch karna hai",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Add a link to WhatsApp",
+     "label": "Requested",
+     "clientWords": [
+      "WhatsApp pe 900+ donors hai"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Take donations",
+     "label": "Requested",
+     "clientWords": [
+      "hum college students ka ek blood donation group hai Nagpur me"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Ek website chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Add an admin panel",
+     "label": "Requested",
+     "clientWords": [
+      "Admin panel chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “donor register kare”",
+     "label": "Requested",
+     "clientWords": [
+      "jaha donor register kare aur jisko blood chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “jisko blood”",
+     "label": "Requested",
+     "clientWords": [
+      "jaha donor register kare aur jisko blood chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “blood group se search”",
+     "label": "Requested",
+     "clientWords": [
+      "wo city aur blood group se search kar sake"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “request hamare paas”",
+     "label": "Requested",
+     "clientWords": [
+      "request hamare paas aaye bas"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “taaki hum donors ko verify”",
+     "label": "Requested",
+     "clientWords": [
+      "taaki hum donors ko verify kar sake"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “tab launch”",
+     "label": "Requested",
+     "clientWords": [
+      "tab launch karna hai"
+     ]
+    }
+   ],
+   "outOfScope": [
+    {
+     "kind": "feature",
+     "point": "Include “Donor ka phone number publicly show”",
+     "label": "Excluded",
+     "clientWords": [
+      "Donor ka phone number publicly show nahi karna"
+     ]
+    }
+   ],
+   "unclear": [
+    {
+     "kind": "date",
+     "point": "Client wants 14 June. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "sorry 🙏 World Blood Donor Day 14 June ko hai"
+     ]
+    },
+    {
+     "kind": "budget",
+     "point": "Client mentioned 5-6k. You have not accepted this yet.",
+     "label": "Client asks",
+     "clientWords": [
+      "We are non profit so budget sirf 5-6k hai"
+     ]
+    }
+   ],
+   "notSorted": [
+    "wo city",
+    "privacy issue hai"
+   ]
+  },
+  {
+   "id": 38,
+   "text": "गाँव की library का छोटा सा web page, पैसे ज़्यादा नहीं हैं",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "गाँव की library का छोटा सा web page"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "style",
+     "point": "Size of the job: “छोटा” can mean different things",
+     "label": "Vague",
+     "clientWords": [
+      "गाँव की library का छोटा सा web page"
+     ]
+    }
+   ],
+   "notSorted": [
+    "पैसे ज़्यादा नहीं हैं"
+   ]
+  },
+  {
+   "id": 39,
+   "text": "Dada mithai ki dukaan hai Kolkata me, 3 branches. Website chahiye Durga Puja se pehle, sab branch ka address aur timing ho. Online order Swiggy se hi aata hai, site pe nahi rakhna",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "Website chahiye"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “sab branch ka address”",
+     "label": "Requested",
+     "clientWords": [
+      "sab branch ka address aur timing ho"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “timing”",
+     "label": "Requested",
+     "clientWords": [
+      "sab branch ka address aur timing ho"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "feature",
+     "point": "Take orders on the site",
+     "label": "Conditional",
+     "clientWords": [
+      "Online order Swiggy se hi aata hai"
+     ]
+    }
+   ],
+   "notSorted": [
+    "Dada mithai ki dukaan hai Kolkata me, 3 branches.",
+    "Durga Puja se pehle",
+    "site pe nahi rakhna"
+   ]
+  },
+  {
+   "id": 40,
+   "text": "प्रणाम। मैं बनारस में बाँसुरी सिखाता हूँ, उम्र 63 है, computer कम आता है। बेटी कहती है website होनी चाहिए। उसमें मेरा परिचय, class का समय और दो-तीन recording सुनने के लिए हो। Online class वाली चीज़ अभी रहने दीजिए, पहले offline batch भर जाए। Fees लिखें या नहीं, आप ही बताइए। कोई जल्दी नहीं है पर गुरु पूर्णिमा तक हो जाए तो अच्छा लगेगा।",
+   "confirmed": [
+    {
+     "kind": "feature",
+     "point": "Build a website",
+     "label": "Requested",
+     "clientWords": [
+      "बेटी कहती है website होनी चाहिए"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “उसमें मेरा परिचय”",
+     "label": "Requested",
+     "clientWords": [
+      "उसमें मेरा परिचय"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “class का समय”",
+     "label": "Requested",
+     "clientWords": [
+      "class का समय और दो-तीन recording सुनने के लिए हो"
+     ]
+    },
+    {
+     "kind": "feature",
+     "point": "Include “दो-तीन recording सुनने के लिए”",
+     "label": "Requested",
+     "clientWords": [
+      "class का समय और दो-तीन recording सुनने के लिए हो"
+     ]
+    }
+   ],
+   "outOfScope": [],
+   "unclear": [
+    {
+     "kind": "style",
+     "point": "Visual style: “अच्छा” can mean different things",
+     "label": "Vague",
+     "clientWords": [
+      "कोई जल्दी नहीं है पर गुरु पूर्णिमा तक हो जाए तो अच्छा लगेगा"
+     ]
+    }
+   ],
+   "notSorted": [
+    "प्रणाम।",
+    "Online class वाली चीज़ अभी रहने दीजिए, पहले offline batch भर जाए।",
+    "Fees लिखें या नहीं, आप ही बताइए।"
+   ]
+  }
+ ]
+}

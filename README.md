@@ -29,7 +29,7 @@ The Round 2 version is tagged [`round-2`](https://github.com/Shushant-Kharate/br
 | --- | --- | --- |
 | **Client replies, with a preview of every change** | A client can answer all five questions in one short message and the user can review and accept the changes without retyping anything | `tests/replies.test.ts`, "five answers in one short message", and `tests/browser.mjs` |
 | **Changed scope, with a decision history** | After a client changes their mind twice, the user can show exactly what changed since the first brief, with the client's words for each change | `tests/history.test.ts`, "a client who changes their mind twice", and `tests/browser.mjs` |
-| **Mixed Hindi and English requests, properly tested** | Results are published for at least 40 mixed-language messages kept apart from tuning | Run on four sets of 40 unseen messages, with every message and mark in `tests/fair`. On the last set the app found 79 of 110 requested items, and some mistakes were fixed after that. See [Results](#results) |
+| **Mixed Hindi and English requests, properly tested** | Results are published for at least 40 mixed-language messages kept apart from tuning | Run on five sets of 40 unseen messages, with every message and mark in `tests/fair`. On the last set the app found 90 of 118 requested items. See [Results](#results) |
 
 ## What it does
 
@@ -49,6 +49,7 @@ The Round 2 version is tagged [`round-2`](https://github.com/Shushant-Kharate/br
 - Knows that "yes" means different things: yes to "Can I leave ordering for later?" takes ordering out
 - Sends the questions on WhatsApp with a link, where the client taps answers and sends them back
 - Shows each change before it happens: before, after, the client's words and the question they answered
+- Warns when a reply names a point but changes nothing, in case the app missed a "no"
 - Lets the user skip a change or correct a match, and never overwrites a manual edit
 
 **Changed scope**
@@ -109,18 +110,20 @@ Stack: Next.js, TypeScript, React, Zod, plain CSS, Vitest, Playwright and axe. H
 | Set 1 after fixes, not a fair score | 104 of 123 (85%) | 139 of 142 | 36 of 36 | 33 of 37 |
 | Set 2, first run | 82 of 122 (67%) | 95 of 123 | 25 of 37 | 24 of 37 |
 | Set 3, first run | 80 of 114 (70%) | 96 of 119 | 33 of 38 | 28 of 37 |
-| **Set 4, first run, the latest fair score** | **79 of 110 (72%)** | **89 of 116 (77%)** | **26 of 37 (70%)** | **27 of 38 (71%)** |
+| Set 4, first run | 79 of 110 (72%) | 89 of 116 | 26 of 37 | 27 of 38 |
+| **Set 5, first run, the app as it is today** | **90 of 118 (76%)** | **114 of 135 (84%)** | **33 of 34 (97%)** | **27 of 35 (77%)** |
 
-The last row is the fair score. The rules were committed before each unseen set was run, and each set was run once. Some mistakes were fixed after set 4. On sets 3 and 4 the fixes only took away points the judges had marked wrong, and added three the clients had asked for. A test checks this. The table still shows the first runs.
+The last row is the fair score. The rules were committed before each unseen set was run, and each set was run once. When mistakes were fixed after a set, a test checked that nothing the judges had marked right was lost.
 
 What the test changed:
 
 - **Set 1** showed that 30 named features are not enough. Clients asked for a per kg rate, a holiday list or a warranty policy. The app now lists such requests in the client's own words.
 - **Set 2** showed that this had made refusals worse: 12 of 37 refused or undecided items were confirmed. "Show the live location, but leave that for phase 2" was one. A refusal that points back with "it" or "that" now covers what came before.
 - **Set 3** still lost 14 requests without a warning. An independent AI review then found more: "forget the online payment" was ignored, conditions were read as refusals, and headings were listed as work. Those were fixed.
-- **Set 4** was worse on refusals: 11 of 37 refused or undecided items were confirmed. The app didn't know everyday phrases such as "blog vlog kuch nahi" and "beti bol rahi thi". It does now, but no new unseen set has been run since. 10 of 110 requests were also lost without a warning.
+- **Set 4** was worse on refusals: 11 of 37 refused or undecided items were confirmed. The app didn't know everyday phrases such as "blog vlog kuch nahi". Two more AI reviews then found odd words listed as work, requests that disappeared beside the word "site", and cancellations that were ignored. All of these were fixed, and a reply that names a point without changing it now asks about it.
+- **Set 5** is the best run so far, and shows what is still wrong. 3 of 118 requests were lost without a warning, and 2 were filed under "Not in this version" by mistake. 21 of 135 confirmed points were wrong, mostly facts or cut-off phrases. 11 of 24 refusals were kept off the checklist but not shown as refused.
 
-How it was done: an AI assistant wrote the messages and the answers, and separate AI judges marked the results, one judge per run, with no second marker. They are not messages from real clients. The writers of sets 1 and 2 had seen one example of the app's output; the writers of sets 3 and 4 had not. A second reader checked the answers for set 1 only. Partly found items count as not found. The last column covers the dates and budgets clients gave. In set 4 the app also read two that weren't there. Every message, answer, output and mark is in [`tests/fair`](tests/fair), and a test checks that the published numbers match them.
+How it was done: an AI assistant wrote the messages and the answers, and separate AI judges marked the results, one judge per run, with no second marker. They are not messages from real clients. The writers of sets 1 and 2 had seen one example of the app's output; the writers of the later sets had not. A second reader checked the answers for set 1 only. Partly found items count as not found. The last column covers the dates and budgets clients gave. In the last set it also read 2 that weren't there. Every message, answer, output and mark is in [`tests/fair`](tests/fair), and a test checks that the published numbers match them.
 
 **English**
 
@@ -134,7 +137,7 @@ The first row is the fairest number. These are small sets, written with an AI as
 
 **Usability.** A friend who tried the app said the phone screen was confusing, and that someone who isn't technical wouldn't understand it. AI agents playing such a user then found where people would get stuck. The first result was 8.4 screens long with 87 controls and no clear next step. It is now 2.2 screens with 29, split into four steps with one main button each. The agents also found that a list of pages was cut to one item, that "later" was shown as "no", and that a change of mind was hard to read. All three are fixed. One person is a very small test.
 
-**Automated tests:** 219 pass. Browser tests also run the main journeys at desktop and phone sizes, with an accessibility scan on each screen. They cover nonsense, very long text, repeated clicks, refreshes in the middle of a preview, two open tabs, damaged saved data, and blocked storage and clipboard.
+**Automated tests:** 239 pass. Browser tests also run the main journeys at desktop and phone sizes, with an accessibility scan on each screen. They cover nonsense, very long text, repeated clicks, refreshes in the middle of a preview, two open tabs, damaged saved data, and blocked storage and clipboard.
 
 ## Limits
 

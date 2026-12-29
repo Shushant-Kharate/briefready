@@ -8,7 +8,7 @@ const read = (file: string) => JSON.parse(readFileSync(`tests/fair/${file}.json`
 type Key = { id: number; text: string; wants: string[]; refused: string[]; maybe: string[] };
 type Marks = { id: number; wants: string[]; confirmed: string[]; refused: string[]; maybe: string[]; budget: string; date: string };
 
-describe.each([['set-1', 'set-1-first', 0], ['set-1', 'set-1-after', 1], ['set-2', 'set-2-first', 2], ['set-3', 'set-3-first', 3], ['set-4', 'set-4-first', 4]])('%s, %s', (set, run, row) => {
+describe.each([['set-1', 'set-1-first', 0], ['set-1', 'set-1-after', 1], ['set-2', 'set-2-first', 2], ['set-3', 'set-3-first', 3], ['set-4', 'set-4-first', 4], ['set-5', 'set-5-first', 5]])('%s, %s', (set, run, row) => {
   const key: Key[] = read(set);
   const output: { quotes: [number, number]; rows: { id: number; text: string; confirmed: unknown[] }[] } = read(`${run}-output`);
   const marks: Marks[] = read(`${run}-judgement`).messages;
@@ -38,7 +38,7 @@ describe.each([['set-1', 'set-1-first', 0], ['set-1', 'set-1-after', 1], ['set-2
 });
 
 /** Fixes made after a set was marked must not lose anything the judges had marked right. */
-it.each(['set-3', 'set-4'])('since %s was marked, nothing right has left the checklist', (set) => {
+it.each(['set-3', 'set-4', 'set-5'])('since %s was marked, nothing right has left the checklist', (set) => {
   const marked: { rows: { text: string; confirmed: { point: string }[] }[] } = read(`${set}-first-output`);
   const marks: Marks[] = read(`${set}-first-judgement`).messages;
   marked.rows.forEach((row, i) => {
@@ -49,6 +49,6 @@ it.each(['set-3', 'set-4'])('since %s was marked, nothing right has left the che
 });
 
 it('no message appears in two sets', () => {
-  const texts = ['set-1', 'set-2', 'set-3', 'set-4'].flatMap((s) => (read(s) as Key[]).map((k) => k.text));
-  expect(new Set(texts).size).toBe(160);
+  const texts = ['set-1', 'set-2', 'set-3', 'set-4', 'set-5'].flatMap((s) => (read(s) as Key[]).map((k) => k.text));
+  expect(new Set(texts).size).toBe(200);
 });
