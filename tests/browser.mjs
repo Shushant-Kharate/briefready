@@ -93,6 +93,8 @@ async function journey(name, options) {
   await reply(page, '', async () => {
     assert.match(await row(page, 'ordering').innerText(), /Earlier: leave it out of this version\. Now: include it\. Which is right\?/);
     await row(page, 'ordering').getByRole('button', { name: /Use the new answer/ }).click();
+    await page.reload();
+    assert.equal(await row(page, 'ordering').getByRole('button', { name: /Use the new answer/ }).getAttribute('aria-pressed'), 'true', 'a choice survives a refresh');
   });
   assert.match(await point(page, 'ordering').innerText(), /Changed since your price/);
   assert.match(await point(page, 'blog').innerText(), /New since your price/);
@@ -106,7 +108,7 @@ async function journey(name, options) {
   assert.match(await list(page, 'excluded').innerText(), /Take orders on the site/);
   await go(page, 'Brief');
   const note = await page.locator('#note').inputValue();
-  assert.match(note, /Added\*\n- Add a blog \(you said: “Blog”\)/);
+  assert.match(note, /Added\*\n- Add a blog \(you said: “Blog bhi chahiye”\)/);
   assert.match(await page.locator('.trails').innerText(), /from day one|place orders/);
   assert.match(await page.locator('.trails').innerText(), /Online ordering rehne do/);
   await go(page, 'Check');
@@ -125,6 +127,8 @@ async function journey(name, options) {
   assert.match(await point(page, 'blog').innerText(), /New since your price/);
   assert.equal(await page.locator('.log > ol > li').count(), 8);
   assert.equal(await page.getByRole('heading', { name: 'Your brief' }).count(), 1, 'a refresh stays on the same step');
+  await page.goBack();
+  assert.equal(await page.getByRole('navigation', { name: 'Steps' }).count(), 1, 'Back stays in the app');
   assert.deepEqual(errors, []);
   await context.close();
   console.log(`${name}: five short answers, preview, estimate, two changes of mind, note, undo and reload OK`);
@@ -138,7 +142,7 @@ async function rough() {
   const box = page.getByLabel('Client’s message');
   await box.fill('   ');
   assert.equal(await page.getByRole('button', { name: 'Sort this request' }).isDisabled(), true);
-  for (const text of ['asdf qwer zxcv', '😀😀😀', '12345']) {
+  for (const text of ['asdf qwer zxcv', '😀😀😀', '12345', 'Can you edit my wedding video by next Saturday?']) {
     await box.fill(text);
     await page.getByRole('button', { name: 'Sort this request' }).click();
     await page.getByText('This doesn’t look like a website request').waitFor();
@@ -147,7 +151,8 @@ async function rough() {
   await page.getByText(/The limit is 10,000/).waitFor();
   assert.equal(await page.getByRole('button', { name: 'Sort this request' }).isDisabled(), true);
   await box.fill('We need a gallery. '.repeat(500));
-  await page.getByRole('button', { name: 'Sort this request' }).click();
+  await page.getByRole('button', { name: 'Sort this request' }).dblclick();
+  assert.equal(await page.locator('.tools').count(), 0, 'a double click opens nothing by accident');
   assert.match(await list(page, 'confirmed').innerText(), /photo gallery/);
 
   // Typed text survives a refresh, and a repeated reply is pointed out.

@@ -7,7 +7,7 @@ import { sinceEstimate, standing, type Kind } from '@/lib/history';
 import { ClaimsReply, MAX_CHARS, MAX_MESSAGES } from '@/lib/schema';
 import { apply, EMPTY, OLD_STORE, record, restore, run, STORE, undo, type Decision, type Row, type Session } from '@/lib/session';
 import type { Lang, Message, Override, Point, Status } from '@/lib/types';
-import { hasHindi } from '@/lib/words';
+import { hasHindi, read } from '@/lib/words';
 import Conversation, { ReplyBox } from './Conversation';
 import History from './History';
 import { Ask, Brief } from './Output';
@@ -40,6 +40,12 @@ const store = (key: string, value: string | null) => {
   } catch {
     return false;
   }
+};
+
+/** "Can you edit my wedding video?" mentions a video, but it isn't a website job. */
+const notSite = (text: string, points: Point[]) => {
+  const work = points.filter((p) => p.category === 'feature' && p.evidence.length);
+  return work.length > 0 && work.every((p) => ['video', 'logo', 'social'].includes(p.key)) && !/\b(?:web|website|site|page|online|app|store|link)\b|वेबसाइट|साइट/i.test(read(text).text);
 };
 
 export default function App() {
@@ -162,7 +168,22 @@ export default function App() {
     }, 60);
   }
 
+  // The phone's Back button goes back one step, not out of the app.
+  useEffect(() => {
+    const back = (e: PopStateEvent) => {
+      setReviewing(false);
+      setNotice('');
+      setStep(STEPS.find((s) => s.id === e.state?.step)?.id ?? 'check');
+    };
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
+
   function go(next: Step) {
+    if (next !== step) {
+      window.history.replaceState({ ...window.history.state, step }, '');
+      window.history.pushState({ step: next }, '');
+    }
     setStep(next);
     setNotice('');
     requestAnimationFrame(() => {
@@ -194,7 +215,7 @@ export default function App() {
     const messages: Message[] = [{ id: 'm1', text, at: new Date().toISOString() }];
     const useAi = wantAi && aiAvailable;
     const next: Session = { ...EMPTY, messages, useAi, lang: hasHindi(text) ? 'hi' : 'en' };
-    if (!anyway && !useAi && !run(next).points.some((p) => p.evidence.length)) {
+    if (!anyway && !useAi && (!run(next).points.some((p) => p.evidence.length) || notSite(text, run(next).points))) {
       setOdd(true);
       return;
     }
@@ -332,7 +353,7 @@ export default function App() {
             )}
             {odd && (
               <div className="odd" role="alert">
-                <p><strong>This doesn’t look like a website request.</strong> Nothing in it matched a page, feature, date or budget. Check that you pasted the right message.</p>
+                <p><strong>This doesn’t look like a website request.</strong> The app works for website jobs only. Check that you pasted the right message.</p>
                 <button type="button" onClick={() => start(true)}>Continue anyway</button>
               </div>
             )}
@@ -431,7 +452,13 @@ export default function App() {
 
           <div className="panel" hidden={reviewing || step !== 'reply'}>
             <ReplyBox messages={session.messages} reply={reply} setReply={setReply} sample={nextExample}
-              onReview={session.messages.length < MAX_MESSAGES ? () => { setNotice(''); setReviewing(true); window.scrollTo({ top: 0 }); } : undefined} />
+              onReview={session.messages.length < MAX_MESSAGES ? () => {
+                setNotice('');
+                window.history.replaceState({ ...window.history.state, step: 'reply' }, '');
+                window.history.pushState({ step: 'reply' }, '');
+                setReviewing(true);
+                window.scrollTo({ top: 0 });
+              } : undefined} />
           </div>
 
           <div className="panel" hidden={reviewing || step !== 'brief'}>

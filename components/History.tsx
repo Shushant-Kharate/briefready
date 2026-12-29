@@ -10,7 +10,7 @@ function Changes({ items, words = true }: { items: Change[]; words?: boolean }) 
       {items.map((c) => (
         <li key={c.key}>
           <strong>{title((c.after ?? c.before)!.statement)}</strong>{' '}
-          <span className="small">{c.before ? `${standing(c.before)} → ${standing(c.after)}` : standing(c.after)}</span>
+          <span className="small">{!c.before ? standing(c.after) : c.after && standing(c.before) === standing(c.after) && c.before.statement !== c.after.statement ? `Was: ${title(c.before.statement)}` : `${standing(c.before)} → ${standing(c.after)}`}</span>
           {words && c.words && <q>{c.words}</q>}
         </li>
       ))}

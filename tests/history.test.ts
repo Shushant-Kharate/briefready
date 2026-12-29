@@ -66,18 +66,18 @@ describe('a client who changes their mind twice', () => {
   it('keeps every step with the client’s own words', () => {
     expect(s.history.map((h) => h.kind)).toEqual(['request', 'estimate', 'reply', 'reply']);
     const steps = s.history.flatMap((h) => h.changes.filter((c) => c.key === 'ordering').map((c) => [c.after?.status, c.words]));
-    expect(steps).toEqual([['confirmed', 'online ordering'], ['excluded', 'Skip online ordering for now'], ['confirmed', 'place orders']]);
+    expect(steps).toEqual([['confirmed', 'Add online ordering'], ['excluded', 'Skip online ordering for now'], ['confirmed', 'customers need to place orders on the site from day one']]);
   });
   it('shows the round trip even though ordering ends where it began', () => {
     const [trail] = trails(s.history, 0, 3);
     expect(trail.steps.map((x) => x.now)).toEqual(['Client wants this', 'Not in this version', 'Client wants this']);
-    expect(trail.steps.map((x) => x.words)).toEqual(['online ordering', 'Skip online ordering for now', 'place orders']);
+    expect(trail.steps.map((x) => x.words)).toEqual(['Add online ordering', 'Skip online ordering for now', 'customers need to place orders on the site from day one']);
   });
   it('writes a change note with what was added and removed since the estimate', () => {
     const estimate = s.history.find((h) => h.id === s.estimate)!;
     const note = changeNote(estimate.points, snap(run(s).points), estimate.at);
     expect(note).toMatch(/Since the estimate on 28 December 2026/);
-    expect(note).toMatch(/\*Added\*\n- Add a blog \(you said: “blog”\)/);
+    expect(note).toMatch(/\*Added\*\n- Add a blog \(you said: “Also add a blog”\)/);
     expect(note).toMatch(/\*Removed\*\n- Add a photo gallery \(you said: “No gallery”\)/);
     expect(note).not.toMatch(/₹|\d+k/);
     expect(changeNote(estimate.points, snap(run(s).points), estimate.at, 'hi')).toMatch(/Naya joda/);

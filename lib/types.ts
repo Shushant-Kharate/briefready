@@ -67,6 +67,8 @@ export type Claim = {
 export type Quote = { messageId: string; sentenceId: string; start: number; end: number; text: string };
 
 export type Evidence = {
+  /** "Keep it after all": the client settles their own change of mind. */
+  final?: boolean;
   quote: Quote;
   /** The client's whole clause around the quote, such as "Skip ordering for now". */
   clause: string;

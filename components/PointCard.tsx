@@ -27,7 +27,7 @@ export default function PointCard({ point, selected, touched, since, onChange, o
   return (
     <li id={`point-${point.key}`} className={`point${selected ? ' on' : ''}${point.tag === 'Conflict' ? ' clash' : ''}`}>
       {editing === null ? (
-        <button className="line" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button className="line" aria-expanded={open} onClick={(e) => { if (e.detail < 2) setOpen(!open); }}>
           <span className="statement">{name}</span>
           <span className="more" aria-hidden="true">{open ? 'Close' : 'Edit'}</span>
         </button>

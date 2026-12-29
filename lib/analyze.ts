@@ -1,6 +1,6 @@
 import { FIXED_REASON, FLEXIBLE_REASON, FULL_REASON, NONE_YET, TARGET, understand } from './answers';
 import { DECISIONS, FEATURES, NUMBER_WORDS, PAGE_COUNT_RE, SITE_RE, VAGUE } from './catalog';
-import { isOwn, ownWords } from './own-words';
+import { ASK, HEADING, isOwn, ITEM, ownWords } from './own-words';
 import { REQUEST, readMessage, splitSentences, type Clause } from './text';
 import type { AddedPoint, Category, Claim, Evidence, Message, Override, Point, Sentence, Status, Tag, Unread } from './types';
 import { read } from './words';
@@ -95,7 +95,7 @@ export function proposeByRules(sentences: Sentence[]): Claim[] {
     const reading = read(s.text);
     const text = reading.text;
     const place = (m: RegExpMatchArray) => reading.source(m.index ?? 0, (m.index ?? 0) + m[0].length);
-    const words = (m: RegExpMatchArray) => s.text.slice(...place(m));
+    const words = (m: RegExpMatchArray) => s.text.slice(...place(m)).replace(/[.,]+$/, '');
     const add = (category: Category, key: string, statement: string, m: RegExpMatchArray, value?: string, open?: string) => {
       const [at] = place(m);
       claims.push({ category, key, statement, sentenceId: s.id, excerpt: words(m), at, value, open, source: 'rules' });
@@ -196,7 +196,8 @@ export function checkClaim(claim: Claim, sentences: Map<string, Sentence>, claus
   }
 
   // "A contact form or a WhatsApp button": one of two, so neither is settled.
-  if (firmness === 'requested' && claim.category === 'feature') {
+  // "Card or UPI" is one thing, online payment, said two ways.
+  if (firmness === 'requested' && claim.category === 'feature' && claim.key !== 'checkout') {
     const before = sentence.text.slice(Math.max(0, at - 14), at);
     const after = sentence.text.slice(end, end + 8);
     if (/\b(?:or|ya)\s+(?:a |an |the |our )?(?:\w+ )?$/i.test(before) || /(?:^|\s)या\s+(?:\S+ )?$/.test(before) || /^\s+(?:or|ya)\b|^\s+या(?=\s)/i.test(after)) {
@@ -273,7 +274,7 @@ function settle(group: Group, override?: Override): Point {
   // A direct answer, or the user's own choice, settles everything said before it.
   let live = evidence;
   let picked: Evidence | undefined;
-  const answered = evidence.map((e) => !!e.answers).lastIndexOf(true);
+  const answered = evidence.map((e) => !!e.answers || !!e.final).lastIndexOf(true);
   if (answered > 0) live = evidence.slice(answered);
   if (override?.chosen) {
     picked = evidence.find((e) => quoteId(e) === override.chosen);
@@ -393,7 +394,7 @@ export type Analysis = {
 
 /** Greetings and introductions carry no work, so they don't need sorting. */
 const SMALL_TALK =
-  /^\W*(?:(?:hi+|hello|hey+|hii+|dear|namaste|namaskar|good (?:morning|evening|afternoon)|sir|madam|bro|bhai|yaar|thanks?(?: you| a lot| so much)?|dhanyavaad|shukriya|regards|cheers|ok(?:ay)?|cool|great|please|plz|kindly|asap|yes|no|sure|haan|nahi|theek|ji|hai|there|in advance|let me know|call me|zz)\b[\s,!.]*)+$/i;
+  /^\W*(?:(?:hi+|hello|hey+|hii+|dear|namaste|namaskar|good (?:morning|evening|afternoon)|sir|madam|bro|bhai|yaar|thanks?(?: you| a lot| so much)?|dhanyavaad|shukriya|regards|cheers|ok(?:ay)?|cool|great|please|plz|kindly|asap|yes|no|sure|haan|nahi|theek|ji|hai|there|in advance|let me know|call me|(?:please )?fix (?:it|this|that)|(?:but )?(?:i am|we are)|zz)\b[\s,!.]*)+$/i;
 const INTRO = /^\W*(?:(?:hi|hello|hey)\W+)?(?:(?:i|we)(?:'m| am| are| run| own| have a| have an| sell| do| make| teach| work)\b|my name\b|this is\b|main\b|hum\b|mera\b|meri\b|hamar[aei]\b)/i;
 const ASIDE = /^\s*(?:so|because|since|as|for|from|of|to|at|in|on|near|ke liye|kyunki|but|and|with|jisme|zz)?\s*$/i;
 
@@ -401,6 +402,7 @@ function unreadParts(sentences: Sentence[], clauses: Map<string, Clause[]>, used
   const out: Unread[] = [];
   for (const s of sentences) {
     if (answered.some((a) => a.messageId === s.messageId && a.start < s.end && a.end > s.start)) continue;
+    if (HEADING.test(s.text)) continue;
     const mine = used.filter((u) => u.sentenceId === s.id).map((u) => ({ start: u.start - s.start, end: u.end - s.start }));
     const plain = read(s.text).text;
     if (!mine.length) {
@@ -412,9 +414,10 @@ function unreadParts(sentences: Sentence[], clauses: Map<string, Clause[]>, used
       if (mine.some((u) => u.start < c.end && u.end > c.start)) continue;
       const raw = s.text.slice(c.start, c.end).trim().replace(/^(?:and|aur|or|plus|also)\s+/i, '').replace(/[.!?,;:]+$/, '');
       const text = read(raw).text;
+      if (/^(?:not (?:needed|required)|nahi chahiye|later)$/i.test(text) || s.text[c.start - 1] === '(') continue;
       const listItem = c.start > 0 && raw.split(/\s+/).length <= 4 && c.firmness !== 'conditional';
       if (raw.replace(/[^\p{L}]/gu, '').length < 4 || SMALL_TALK.test(text) || INTRO.test(text) || ASIDE.test(text) || /^(?:so|because|since|for|from|at|in|near|whichever|kyunki|taaki|photos? are|we are|it is|that|which)\b/i.test(text) || /\bke liye\W*$/.test(text)) continue;
-      if (listItem || (REQUEST.test(text) && raw.split(/\s+/).length > 2)) {
+      if (listItem || ((REQUEST.test(text) || ASK.test(text) || ITEM.test(text)) && raw.split(/\s+/).length > 2)) {
         const start = s.start + s.text.indexOf(raw, c.start);
         out.push({ id: `${s.messageId}:${start}`, messageId: s.messageId, start, end: start + raw.length, text: raw });
       }
@@ -496,6 +499,7 @@ export function analyze(
     if (claim.source === 'ai' && taken.some((t) => t.sentenceId === sentenceId && t.start < end && t.end > start)) return;
     if (claim.category === 'feature') taken.push({ sentenceId, start, end });
     if (claim.category === 'date' && evidence.firmness === 'requested' && FIXED.test(read(byId.get(sentenceId)!.text).text)) evidence.reason = FIXED_REASON;
+    if (firm(evidence) && /\b(?:after all|on second thoughts?|phir bhi)\b/i.test(read(byId.get(sentenceId)!.text).text)) evidence.final = true;
     // "Need an admin panel so we can update it": the reason doesn't weaken the request.
     if (evidence.reason.startsWith('Explains a reason') && groups.get(claim.key)?.evidence.some((e) => e.firmness === 'requested' && e.quote.messageId === evidence.quote.messageId)) return;
     const answer = answerAt(evidence.quote.messageId, start);
@@ -534,8 +538,10 @@ export function analyze(
     const o = overrides[key];
     return !o?.removed && (o?.status ?? find(key)?.status) === 'confirmed';
   };
+  // A repair to a site they have doesn't need a page list, a design or new hosting.
+  const repair = owns.size > 0 && !groups.has('site');
   const answered = (key: string) =>
-    !!find(key) || settled.has(key) ||
+    !!find(key) || (repair && ['pages', 'features', 'design', 'content', 'hosting'].includes(key)) || settled.has(key) ||
     (key === 'pages' && pagesKnown) ||
     (key === 'features' && (work.length > 0 || settled.has('vague-size'))) ||
     (key === 'design' && !!find('vague-style')) ||
@@ -550,6 +556,8 @@ export function analyze(
   quiet('vague-style', 'design');
   quiet('vague-time', 'deadline');
   quiet('vague-cost', 'budget');
+  // How customers pay only matters once online payment is decided.
+  if (find('checkout') && find('checkout')!.status !== 'confirmed') points = points.map((p) => (p.key === 'payment' && p.status === 'unclear' ? { ...p, question: undefined } : p));
 
   if (points.length > 0) {
     for (const d of DECISIONS) {

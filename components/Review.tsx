@@ -15,13 +15,26 @@ type Props = {
   onCancel: () => void;
 };
 
+const KEEP = 'briefready-review';
+function kept(text: string): { links: Record<number, string>; decisions: Record<string, Decision> } {
+  try {
+    const old = JSON.parse(sessionStorage.getItem(KEEP) ?? 'null');
+    if (old?.text === text && old.links && old.decisions) return old;
+  } catch { /* Start fresh. */ }
+  return { links: {}, decisions: {} };
+}
+
 const usual = (row: Row): Decision => (row.conflict ? 'open' : row.yours ? 'reject' : 'accept');
 
 export default function Review({ session, text, asked, copied, onApply, onCancel }: Props) {
   const match = useMemo(() => matchAnswers(text, asked), [text, asked]);
   /** Which question each piece answers. The user can correct it. */
-  const [links, setLinks] = useState<Record<number, string>>({});
-  const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  const [links, setLinks] = useState<Record<number, string>>(() => kept(text).links);
+  const [decisions, setDecisions] = useState<Record<string, Decision>>(() => kept(text).decisions);
+  // Choices made here survive a refresh, like the reply itself.
+  useEffect(() => {
+    try { sessionStorage.setItem(KEEP, JSON.stringify({ text, links, decisions })); } catch { /* They last until a refresh. */ }
+  }, [text, links, decisions]);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
 
@@ -123,7 +136,7 @@ export default function Review({ session, text, asked, copied, onApply, onCancel
       )}
 
       <div className="row next">
-        <button className="primary" onClick={() => onApply(message, result.rows, decisions)}>{taking ? `Yes, make ${taking === 1 ? 'this change' : `these ${taking} changes`}` : undecided ? 'Add the reply and decide later' : 'Add the reply without changes'}</button>
+        <button className="primary" onClick={() => { try { sessionStorage.removeItem(KEEP); } catch { /* Nothing was kept. */ } onApply(message, result.rows, decisions); }}>{taking ? `Yes, make ${taking === 1 ? 'this change' : `these ${taking} changes`}` : undecided ? 'Add the reply and decide later' : 'Add the reply without changes'}</button>
         <button onClick={onCancel}>Go back</button>
       </div>
     </section>

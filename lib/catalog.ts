@@ -106,7 +106,7 @@ export const DECISIONS: Decision[] = [
     ],
     effect: 'Online payment needs a provider account and testing. Paying on delivery needs neither.',
     options: [
-      { value: 'cash', statement: 'Customers pay on delivery or pickup', re: /\b(?:cash on delivery|cod|pay (?:on|at) (?:delivery|pickup|the counter|the shop|the clinic))\b/i },
+      { value: 'cash', statement: 'Customers pay on delivery or pickup', re: /\b(?:cash on delivery|cod|take cash|cash only|pay (?:on|at) (?:delivery|pickup|the counter|the shop|the clinic))\b/i },
       { value: 'online', statement: 'Customers pay online', re: /\b(?:razorpay|stripe|upi|gpay|google pay|phonepe|paytm|payment gateway|pay (?:\w+ )?online|online payments?|card payments?)\b/i },
     ],
   },
@@ -239,7 +239,7 @@ export const VAGUE: Vague[] = [
   },
   {
     key: 'vague-size', label: 'Size of the job', priority: 15,
-    re: /\b(?:simple|basic|small|normal|standard|minimal|nothing fancy|user[- ]friendly|full[- ]fledged|complete|proper|everything|and so on|etc|the usual|usual stuff|some features|chhota|chota|sada)\b/i,
+    re: /\b(?:simple|basic|small(?= (?:web ?site|site|page|project|job|budget|one|thing)\b|\W*$)|normal|standard|minimal|nothing fancy|user[- ]friendly|full[- ]fledged|complete|proper|everything|and so on|etc|the usual|usual stuff|some features|chhota|chota|sada)\b/i,
     question: 'What must the first version include, and what can wait?',
     hi: 'Pehle version mein kya zaroori hai, aur kya baad mein ho sakta hai?',
     effect: '“Simple” means different things to different people. A list fixes the price.',

@@ -19,8 +19,14 @@ export type Entry = {
   points: Snap[];
 };
 
+/** The client's whole phrase, such as "Blog bhi chahiye". A bare "yes" is shown with its question. */
+const said = (p: Point) => {
+  const last = p.evidence[p.evidence.length - 1];
+  return last.answers ? spoken(p) : last.clause;
+};
+
 export const snap = (points: Point[]): Snap[] =>
-  points.map((p) => ({ key: p.key, category: p.category, statement: p.statement, status: p.status, tag: p.tag, ...(p.evidence.length ? { words: spoken(p) } : {}) }));
+  points.map((p) => ({ key: p.key, category: p.category, statement: p.statement, status: p.status, tag: p.tag, ...(p.evidence.length ? { words: said(p) } : {}) }));
 
 const same = (a: Snap, b: Snap) => a.statement === b.statement && a.status === b.status && a.tag === b.tag;
 
