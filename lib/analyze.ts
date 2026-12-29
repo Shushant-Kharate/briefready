@@ -8,9 +8,9 @@ import { read } from './words';
 const DAY = '(?:mon|tues?|wed(?:nes)?|thur?s?|fri|satur|sun)day';
 const MONTH = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
 const COUNT = 'one|two|three|four|ek|doo|do|teen|char|\\d+';
-const FESTIVAL = 'diwali|holi|christmas|new year|eid|navratri|dussehra|ganpati|ganesh chaturthi|rakhi|onam|pongal|lohri|makar sankranti|durga puja|janmashtami|akshaya tritiya|chhath|raksha ?bandhan|valentine\'?s? day';
+const FESTIVAL = 'diwali|holi|christmas|new year|eid|navratri|dussehra|ganpati|ganesh chaturthi|rakhi|onam|pongal|lohri|makar sankranti|durga puja|janmashtami|akshaya tritiya|chhath|basant panchami|vasant panchami|raksha ?bandhan|valentine\'?s? day';
 const DATE_RE = new RegExp(
-  `\\b(?:(?:early|mid|late|end of|start of|first week of|last week of) (?:${MONTH})|(?:${MONTH})(?: ke| ki| ka)? (?:end|mid|start|aakhir|first week|second week|last week|pehle hafte|aakhri hafte)|(?:${MONTH}) (?=(?:se pehle|tak)\\b)|\\d{1,2}(?:st|nd|rd|th)(?= (?:tak|ko|se pehle)\\b)|(?:next |this |agle |iss )?(?:${DAY})|\\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:${MONTH})(?:,? \\d{4})?|(?:${MONTH}) \\d{1,2}(?:st|nd|rd|th)?(?:,? \\d{4})?|\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})|\\d{1,2}/\\d{1,2}|\\d{1,2} tareekh|tomorrow|tonight|kal|parso|(?:this|next|agle|iss) (?:week|weekend|month|hafte|mahine)|end of (?:the |this |next )?(?:week|month|year)|(?:mahine|hafte) ke (?:end|aakhir)|(?:in|within) (?:a|${COUNT})(?:[-–]\\d+)? (?:days?|weeks?|months?)|(?:${COUNT})(?:[-–]\\d+)? (?:days?|weeks?|months?|din|hafte|mahine)|(?:${FESTIVAL})(?: se pehle)?)\\b`,
+  `\\b(?:(?:early|mid|late|end of|start of|first week of|last week of) (?:${MONTH})|(?:${MONTH})(?: ke| ki| ka)? (?:end|mid|start|aakhir|first week|second week|last week|pehle hafte|aakhri hafte)|(?:${MONTH})(?= (?:se pehle|tak)\\b)|\\d{1,2}(?:st|nd|rd|th)(?= (?:tak|ko|se pehle)\\b)|(?:next |this |agle |iss )?(?:${DAY})|\\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:${MONTH})(?:,? \\d{4})?|(?:${MONTH}) \\d{1,2}(?:st|nd|rd|th)?(?:,? \\d{4})?|\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})|\\d{1,2}/\\d{1,2}|\\d{1,2} tareekh|tomorrow|tonight|kal|parso|(?:this|next|agle|iss) (?:week|weekend|month|hafte|mahine)|end of (?:the |this |next )?(?:week|month|year)|(?:mahine|hafte) ke (?:end|aakhir)|(?:in|within) (?:a|${COUNT})(?:[-–]\\d+)? (?:days?|weeks?|months?)|(?:${COUNT})(?:[-–]\\d+)? (?:days?|weeks?|months?|din|hafte|mahine)|(?:${FESTIVAL})|(?:season|(?:board )?exams?|admissions?|mela|shaadi)(?: start| shuru)?(?: hone)?(?= se pehle\\b))\\b(?: (?:se|ke) pehle\\b)?`,
   'i',
 );
 const DEADLINE_CUE =
@@ -19,13 +19,13 @@ const HOURS = /\b(?:open(?:ing)?(?! (?:hai|h|ho)\b)|closed|hours|timings?|every|
 const FIXED = /\b(?:must|has to|have to|hard deadline|fixed|no later than|not later than|at the latest|final|non-?negotiable|pakka|cannot move|can'?t move|har haal)\b/i;
 const CLIENT_SENDS =
   /\b(?:i|we)(?:'ll| will| can| shall)? (?:send|share|give|provide|mail|email|supply|get you)\b|\b(?:i|we) (?:already )?have (?:all )?(?:the |our |my )?(?:photos|text|content|pictures|images)\b|\b(?:bhejenge|bhej denge|bhej (?:do|doo)n?ga|de denge|denge|bhej rah[aei])\b/i;
-const WORD_COUNT: Record<string, number> = { ek: 1, doo: 2, do: 2, teen: 3, char: 4, paanch: 5, das: 10, gyarah: 11, barah: 12, pandrah: 15, bees: 20, pachees: 25, tees: 30, chalis: 40, pachas: 50, dedh: 1.5, dhai: 2.5 };
+const WORD_COUNT: Record<string, number> = { ek: 1, doo: 2, do: 2, teen: 3, char: 4, five: 5, six: 6, seven: 7, eight: 8, ten: 10, paanch: 5, das: 10, gyarah: 11, barah: 12, pandrah: 15, bees: 20, pachees: 25, tees: 30, chalis: 40, pachas: 50, dedh: 1.5, dhai: 2.5 };
 const UNIT = 'k|hazaar|thousand|lakhs?|rupees|rs|inr|dollars|usd|bucks';
 const MONEY_RE = new RegExp(
   `(?:₹|\\brs\\.?|\\binr|\\$|\\busd)\\s?\\d[\\d,.]*\\d*\\s?(?:k|lakhs?|hazaar|thousand)?(?:\\s?(?:-|–|to|se)\\s?(?:₹|rs\\.?)?\\s?\\d[\\d,.]*\\s?(?:k|lakhs?|hazaar|thousand)?)?(?![\\d\\w])|(?<![\\d\\w])\\d[\\d,.]*\\s?(?:${UNIT})?\\s?(?:-|–|to|se)\\s?\\d[\\d,.]*\\s?(?:${UNIT})\\b|(?<![\\d\\w])\\d{1,2} \\d{1,2}\\s?(?:k|hazaar|thousand)\\b|\\b\\d[\\d,.]*\\s?(?:${UNIT})\\b|\\b(?:${Object.keys(WORD_COUNT).join('|')}) (?:hazaar|lakh)\\b`,
   'i',
 );
-const PLAIN_BUDGET = /(?<![\d,.])(\d{4,6}|\d{1,2},\d{3})(?= (?:tak|max|ke andar|mein ho|me ho|se upar nahi|se zyada nahi)\b)|\bbudget\b[^.\d?]{0,24}?(\d[\d,]{3,})\b(?!\s?(?:%|pages?))/i;
+const PLAIN_BUDGET = /(?<![\d,.])(\d{4,6}|\d{1,2},\d{3})(?= (?:tak|max|ke andar|mein ho|me ho|se upar nahi|se zyada nahi|denge|de denge|de sak\w+)\b)|\bbudget (?:hai )?(\d{1,3})(?= (?:ke aas ?paas|tak|ke andar)\b)|\bbudget\b[^.\d?]{0,24}?(\d[\d,]{3,})\b(?!\s?(?:%|pages?))/i;
 
 const norm = (s: string) => s.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ').trim();
 
@@ -41,7 +41,7 @@ function moneyValue(raw: string): string {
 
 /** "15th of January", "Jan 15" and "15 January 2027" are the same day. */
 function dateValue(raw: string): string {
-  const text = norm(raw).replace(/^(?:this|iss|in|within) /, '');
+  const text = norm(raw).replace(/^(?:this|iss|in|within) /, '').replace(/^(?!.*(?:diwali|holi|eid|navratri|rakhi)).* (?:se|ke) pehle$/, (x) => x.replace(/ (?:se|ke) pehle$/, ''));
   const month = text.match(new RegExp(`\\b(${MONTH})\\b`));
   const day = text.match(/\b(\d{1,2})(?:st|nd|rd|th)?\b/);
   return month && day ? `${day[1]} ${month[1].slice(0, 3)}` : text;
@@ -52,13 +52,15 @@ function pickDate(text: string): RegExpMatchArray | null {
   const all = [...text.matchAll(new RegExp(DATE_RE.source, 'gi'))];
   const due = all.find((m) => /^\s*(?:(?:ko|ke|subah|shaam|evening|morning)\s+)?(?:tak|se pehle|ke andar|ke pehle)\b/i.test(text.slice(m.index + m[0].length)) || /se pehle$/i.test(m[0]) || /\b(?:by|before)\s+(?:the\s+)?$/i.test(text.slice(0, m.index)));
   if (due) return due;
-  const event = /\b(?:shaadi|wedding|function|birthday|exhibition|agm|meeting) (?:hai |is |on )/i.test(text) && !/\b(?:usse|us se) pehle\b/i.test(text);
+  const event = /\b(?:shaadi|wedding|function|birthday|exhibition|agm|meeting) (?:hai |is |on )/i.test(text) && !/\b(?:launch|live|ready)\b/i.test(text) && !/\b(?:usse|us se) pehle\b/i.test(text);
   return event ? null : all[0] ?? null;
 }
 
 /** The client already has a site and wants part of it changed, so a new website is not the job. */
-const HAS_SITE = /\b(?:current|existing) (?:web ?)?site\b|\b(?:web ?)?site (?:pehle se|already) (?:hai|h|bani)\b|\bbaaki (?:web ?)?site\b|\b(?:web ?)?site (?:ka|ki|ke|pe|par|mein|me) (?:[^\s,.]+ ){1,5}?(?:kaam nahi|fix|theek kar|badalna|badal (?:do|dena)|update kar|change kar)|\b(?:shopify|wordpress|wix) (?:store|site|website)\b[^.]{0,40}\b(?:add|fix|change|update)\b/i;
-const NEW_SITE = /\b(?:naya|nayi|new) (?:(?:web ?)?site|bana\w*|design)\b|\b(?:redo|redesign|revamp)\b|\b(?:web ?)?site (?:banao|bana (?:do|dena))\b/i;
+const HAS_SITE = /\b(?:web ?)?site (?:[^\s,.]+ ){0,3}bani (?:hui|thi)\b|\b(?:purani|old) (?:web ?)?site (?:hai|h)\b|\b(?:web ?)?site (?:wordpress|wix|shopify) pe\b|\b(?:web ?)?site (?:pe|par) purana\b|\b(?:current|existing) (?:web ?)?site\b|\b(?:web ?)?site (?:pehle se|already) (?:hai|h|bani)\b|\bbaaki (?:web ?)?site\b|\b(?:web ?)?site (?:ka|ki|ke|pe|par|mein|me) (?:[^\s,.]+ ){1,5}?(?:kaam nahi|fix|theek kar|badalna|badal (?:do|dena)|(?<!roz )(?<!daily )update kar|change kar)|\b(?:shopify|wordpress|wix) (?:store|site|website)\b[^.]{0,40}\b(?:add|fix|change|update)\b/i;
+const NEW_SITE = /\b(?:naya|nayi) banao\b|\b(?:naya|nayi|new) (?:(?:web ?)?site|bana\w*|design)\b|\b(?:redo|redesign|revamp)\b|\b(?:web ?)?site (?:banao|bana (?:do|dena))\b/i;
+
+const hasSite = (text: string) => HAS_SITE.test(text) && !NEW_SITE.test(text);
 
 function fixSite(claims: Claim[], sentences: Sentence[]): Claim[] {
   const texts = new Map<string, string>();
@@ -66,10 +68,12 @@ function fixSite(claims: Claim[], sentences: Sentence[]): Claim[] {
   const messageOf = new Map(sentences.map((s) => [s.id, s.messageId]));
   const changes = (id: string) => HAS_SITE.test(texts.get(id) ?? '') && !NEW_SITE.test(texts.get(id) ?? '');
   const kept = claims.filter((c) => c.key !== 'site' || !changes(messageOf.get(c.sentenceId)!));
-  const fresh = sentences.map((s) => ({ s, reading: read(s.text) })).map(({ s, reading }) => ({ s, reading, m: reading.text.match(/\bnayi (?:bana (?:do|dena)|banao)\b/i) })).find((x) => x.m);
+  const fresh = sentences.map((s) => ({ s, reading: read(s.text) })).map(({ s, reading }) => ({ s, reading, m: reading.text.match(/\b(?:nayi|naya) (?:bana (?:do|dena)|banao)\b/i) })).find((x) => x.m);
   if (fresh) {
     const [at, end] = fresh.reading.source(fresh.m!.index!, fresh.m!.index! + fresh.m![0].length);
-    return [...kept, { category: 'feature', key: 'site', statement: 'Build a website', sentenceId: fresh.s.id, excerpt: fresh.s.text.slice(at, end), at, source: 'rules' }];
+    // "Forget the old one, make a new one": what was said about the old site no longer counts.
+    const before = new Set(sentences.slice(0, sentences.indexOf(fresh.s)).map((s) => s.id));
+    return [...kept.filter((c) => c.key !== 'site' || !before.has(c.sentenceId)), { category: 'feature', key: 'site', statement: 'Build a website', sentenceId: fresh.s.id, excerpt: fresh.s.text.slice(at, end), at, source: 'rules' }];
   }
   if (kept.some((c) => c.key === 'site') || claims.some((c) => c.key === 'site')) return kept;
   // "Website pe menu dikhana hai": what goes on the site is asked for, so the site is too.
@@ -127,12 +131,12 @@ export function proposeByRules(sentences: Sentence[]): Claim[] {
     const plain = money ? null : text.match(PLAIN_BUDGET);
     if (money) add('budget', 'budget', words(money), money, moneyValue(money[0]));
     else if (plain) {
-      const amount = plain[1] ?? plain[2];
+      const amount = plain[1] ?? plain[2] ?? plain[3];
       const at = plain.index! + plain[0].lastIndexOf(amount);
       const m = Object.assign([amount] as unknown as RegExpMatchArray, { index: at });
       add('budget', 'budget', words(m), m, moneyValue(amount));
     }
-    const sends = !money && !/\baccess\b/i.test(text) && text.match(CLIENT_SENDS);
+    const sends = !money && !plain && !/\baccess\b/i.test(text) && text.match(CLIENT_SENDS);
     const date = pickDate(text);
     if (sends) {
       const m = date ?? sends;
@@ -144,7 +148,7 @@ export function proposeByRules(sentences: Sentence[]): Claim[] {
       add('date', 'deadline', words(date), date, dateValue(date[0]));
     }
   }
-  const broken = new Set(sentences.filter((s) => /\b(?:kaam nahi kar|not working|broken)\b/i.test(read(s.text).text)).map((s) => s.id));
+  const broken = new Set(sentences.filter((s) => /\b(?:kaam nahi kar|not working|broken|slow (?:hai|load|chal|khul))\b/i.test(read(s.text).text)).map((s) => s.id));
   return fixSite(claims.filter((c) => c.category !== 'feature' || c.key === 'site' || !broken.has(c.sentenceId)), sentences);
 }
 
@@ -184,7 +188,7 @@ export function checkClaim(claim: Claim, sentences: Map<string, Sentence>, claus
   let reason = worst?.reason ?? 'Could not read the sentence around it';
   if (claim.sure && claim.source === 'rules') {
     firmness = 'requested';
-    reason = 'The client reports a problem to fix';
+    reason = 'Clear request about the site they have';
   }
   if (claim.open) {
     firmness = 'conditional';
@@ -243,7 +247,7 @@ export function spoken(p: Point): string | undefined {
 type Group = { key: string; category: Category; evidence: Evidence[] };
 
 const featureOf = (key: string) => FEATURES.find((f) => f.key === key);
-const nounOf = (key: string, statement: string) => featureOf(key)?.noun ?? (isOwn(key) ? statement.replace(/^(?:Include|Fix:|Leave alone:) /, '') : undefined) ?? (key === 'site' ? 'the site' : statement.charAt(0).toLowerCase() + statement.slice(1));
+const nounOf = (key: string, statement: string) => featureOf(key)?.noun ?? (isOwn(key) ? statement.replace(/^(?:Include|Fix:|Remove:|Leave alone:) /, '') : undefined) ?? (key === 'site' ? 'the site' : statement.charAt(0).toLowerCase() + statement.slice(1));
 const nounHi = (key: string, statement: string) => nounOf(key, statement).replace(/^(?:a|an|your|the) /, '');
 
 const firm = (e: Evidence) => e.firmness === 'requested' || e.firmness === 'excluded';
@@ -503,7 +507,8 @@ export function analyze(
   // Whatever the catalogue has no name for is listed in the client's own words.
   const read1 = claims.filter((c) => c.category !== 'style' && !ignored.has(c)).map((c) => ({ sentenceId: c.sentenceId, start: c.at ?? 0, end: (c.at ?? 0) + c.excerpt.length }));
   const ai = taken.map((t) => ({ sentenceId: t.sentenceId, start: t.start - byId.get(t.sentenceId)!.start, end: t.end - byId.get(t.sentenceId)!.start }));
-  ownWords(sentences, clauses, [...read1, ...ai])
+  const owns = new Set(messages.filter((m) => hasSite(read(m.text).text)).map((m) => m.id));
+  ownWords(sentences, clauses, [...read1, ...ai], owns, groups.has('site'))
     .filter((c) => !answerAt(byId.get(c.sentenceId)!.messageId, position(c)))
     .forEach(accept);
 

@@ -27,7 +27,7 @@ export const NUMBER_WORDS: Record<string, string> = {
 };
 
 export const PAGE_COUNT_RE =
-  /\b(one|single|two|three|four|five|six|seven|eight|nine|ten|ek|doo|teen|chaa?r|paanch|panch|saat|aath|das|\d{1,2}(?:\s?(?:-|–|to|se)\s?\d{1,2})?)[- ]?(?:page|pager)s?\b(?! (?:per|a) )(?:[- ](?:(?:ki|ka|wali) )?(?:web ?site|site))?|\blanding page\b(?:[- ]site)?/i;
+  /(?:(?<!\bke liye )|(?=(?:ek|one) page (?:ka|ki|wali|web ?site|site)))\b(one|single|two|three|four|five|six|seven|eight|nine|ten|ek|doo|teen|chaa?r|paanch|panch|saat|aath|das|\d{1,2}(?:\s?(?:-|–|to|se)\s?\d{1,2})?)[- ]?(?:page|pager)s?\b(?! (?:per|a) )(?:[- ](?:(?:ki|ka|wali) )?(?:web ?site|site))?|\blanding page\b(?:[- ]site)?/i;
 
 export const FEATURES: Feature[] = [
   { key: 'menu', statement: 'Show the menu', noun: 'your menu', re: /\b(?:food |drinks? )?menu\b(?! ?bar)/i, effect: 'Adds the menu to the job.' },
@@ -39,7 +39,7 @@ export const FEATURES: Feature[] = [
   { key: 'shop', statement: 'Sell products on the site', noun: 'an online shop', re: /\b(?:online (?:shop|store)|e-?commerce|sell (?:our |my )?products online|product catalog(?:ue)?)\b/i, effect: 'Adds product pages, stock and an order process.' },
   { key: 'booking', statement: 'Take bookings on the site', noun: 'online booking', re: /(?<!airbnb aur )(?!booking\.com)(?:\b(?:online |table |appointment |class |room |slot )?(?:bookings?|reservations?)(?: (?:system|form|page|calendar|option))?\b|\bbook (?:[\w']+ ){0,3}(?:tables?|appointments?|slots?|class(?:es)?|sessions?|rooms?|seats?|visits?|tickets?|online)\b|\b(?:schedule|reserve|make) (?:an? )?(?:appointments?|tables?)\b|\bappointments? (?:online|le|lena|book)\b|\bbook (?:kar|karna|karo)\b|\bbook now\b)/i, effect: 'Adds a calendar, confirmations and a way to manage slots.' },
   { key: 'blog', statement: 'Add a blog', noun: 'a blog', re: /\bblogs?\b|\bnews section\b/i, effect: 'Adds a way to write and publish posts.' },
-  { key: 'login', statement: 'Add user login', noun: 'user login', re: /\blog-?ins?\b|\blog in\b|\bsign-?ups?\b(?! for)|\b(?:user|customer|member) accounts?\b/i, effect: 'Adds accounts, password resets and stored personal data.' },
+  { key: 'login', statement: 'Add user login', noun: 'user login', re: /\blog-?ins?\b|\blog in\b|(?<!\b(?:newsletter|email) )\bsign-?ups?\b(?! for)|\b(?:user|customer|member) accounts?\b/i, effect: 'Adds accounts, password resets and stored personal data.' },
   { key: 'admin', statement: 'Add an admin panel', noun: 'an admin panel', re: /\badmin (?:panel|page|dashboard|area)\b|\bdashboard\b|\bcms\b|\b(?:edit|update|change) (?:it |the (?:site|content|menu) |content |menu )?(?:my|our)sel(?:f|ves)\b/i, effect: 'Adds a private area for changing content.' },
   { key: 'map', statement: 'Show the location on a map', noun: 'a map', re: /\b(?:google )?maps?\b(?! ?out)/i, effect: 'A map embed. Small job.' },
   { key: 'social', statement: 'Link to social media', noun: 'social media links', re: /\b(?:instagram|facebook|linkedin|social media)(?: (?:links?|feed|page|icons?))?\b(?! (?:jaisa|jaisi|jaise|style|se)\b)/i, effect: 'Links are quick. A live feed needs extra setup.' },

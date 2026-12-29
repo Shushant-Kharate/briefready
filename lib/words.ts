@@ -19,6 +19,16 @@ function fold(word: string): string {
 }
 
 const DEVANAGARI = table(`
+tay = तय
+ne = ने
+jao = जाओ जाइए
+baar = बार
+kisi = किसी
+kiya = किया
+rupees = रुपए
+ho = हों
+bola = बोला कहा
+bataunga = बताएँगे
 hoon = हूँ हूं
 namaste = नमस्ते नमस्कार
 pranam = प्रणाम
@@ -243,6 +253,7 @@ badalna = badalni badalne badalwana badalwani badlna badlni
 jodna = jodni jodne jodhna
 poochna = puchna poochhna puchhna poochni
 bechna = bechni bechne
+rupees = rupaye rupay rupya rupaiya rupe rupiya
 chhod = chod chhor
 jaye = jaaye jae jaaen jayein
 aaye = aye aayein aae
