@@ -1,0 +1,922 @@
+{
+ "messages": [
+  {
+   "id": 1,
+   "wants": [
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "none",
+   "comment": ""
+  },
+  {
+   "id": 2,
+   "wants": [
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "found",
+   "comment": ""
+  },
+  {
+   "id": 3,
+   "wants": [
+    "partial",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": "The website must be in English; the point only says \"Build a website\"."
+  },
+  {
+   "id": 4,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "wrong",
+    "right",
+    "right",
+    "right",
+    "wrong"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [
+    "wrong"
+   ],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "missed",
+   "date": "none",
+   "comment": "Undecided availability calendar was confirmed, plus the fragment \"wo bolega to karenge\"; the budget was only left in notSorted."
+  },
+  {
+   "id": 5,
+   "wants": [
+    "found"
+   ],
+   "confirmed": [
+    "right"
+   ],
+   "refused": [
+    "kept-out"
+   ],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": "Online payment was refused but is listed as unclear."
+  },
+  {
+   "id": 6,
+   "wants": [
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "wrong",
+    "wrong",
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "found",
+   "date": "none",
+   "comment": "\"Build a website\" and \"Show the menu\" were confirmed for repairs to an existing site."
+  },
+  {
+   "id": 7,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "partial"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "none",
+   "date": "none",
+   "comment": "\"Doctor profile\" became the generic \"Show the team\"."
+  },
+  {
+   "id": 8,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "found",
+    "notsorted"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "wrong",
+    "wrong",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "wrong",
+    "wrong"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "wrong"
+   ],
+   "budget": "found",
+   "date": "found",
+   "comment": "On-site booking and the blog were confirmed though both were refused; the Booking.com link was not sorted."
+  },
+  {
+   "id": 9,
+   "wants": [
+    "partial"
+   ],
+   "confirmed": [
+    "wrong",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "found",
+   "comment": "The point does not say the phone number is what must change; a new website was confirmed for an existing site."
+  },
+  {
+   "id": 10,
+   "wants": [
+    "found",
+    "partial",
+    "lost",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "none",
+   "comment": "Per day rent was lost and the rental catalogue became \"Show the products\"."
+  },
+  {
+   "id": 11,
+   "wants": [
+    "found",
+    "found",
+    "lost",
+    "lost"
+   ],
+   "confirmed": [
+    "right",
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [
+    "kept-out"
+   ],
+   "outOfScope": [
+    "wrong",
+    "wrong",
+    "right"
+   ],
+   "budget": "found",
+   "date": "partial",
+   "comment": "Past photos and the donor list were lost; undecided online donations were excluded; the date lost \"one month before\"."
+  },
+  {
+   "id": 12,
+   "wants": [
+    "found"
+   ],
+   "confirmed": [
+    "right"
+   ],
+   "refused": [],
+   "maybe": [
+    "kept-out"
+   ],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": "The online class option was only left in notSorted."
+  },
+  {
+   "id": 13,
+   "wants": [
+    "found",
+    "found",
+    "unclear"
+   ],
+   "confirmed": [
+    "right",
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "found",
+   "date": "none",
+   "comment": "The call button was asked for but is listed as unclear."
+  },
+  {
+   "id": 14,
+   "wants": [
+    "found",
+    "lost",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "wrong"
+   ],
+   "refused": [
+    "wrong"
+   ],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [
+    "right",
+    "wrong"
+   ],
+   "budget": "found",
+   "date": "partial",
+   "comment": "Song links were lost; merch is both confirmed and excluded; the date reads only \"next month\"."
+  },
+  {
+   "id": 15,
+   "wants": [
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "wrong"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": "A fact (she will supply photos) is listed as a confirmed point."
+  },
+  {
+   "id": 16,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "found",
+   "comment": ""
+  },
+  {
+   "id": 17,
+   "wants": [
+    "partial"
+   ],
+   "confirmed": [
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "partial",
+   "comment": "Portfolio for wedding drone shoots is not stated; \"before Feb\" became \"Feb\"."
+  },
+  {
+   "id": 18,
+   "wants": [
+    "lost",
+    "found",
+    "found",
+    "partial"
+   ],
+   "confirmed": [
+    "right",
+    "wrong",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "wrong"
+   ],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "none",
+   "date": "partial",
+   "comment": "Removing the clinic page was lost; \"Design a logo\" was confirmed though the logo must not change; Marathi is not named."
+  },
+  {
+   "id": 19,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "partial"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "none",
+   "date": "none",
+   "comment": "Ordering on WhatsApp became just a WhatsApp link."
+  },
+  {
+   "id": 20,
+   "wants": [
+    "unclear"
+   ],
+   "confirmed": [],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": "A clear website request was put under unclear because of the price question."
+  },
+  {
+   "id": 21,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "notsorted",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "wrong",
+    "right"
+   ],
+   "refused": [
+    "kept-out"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "wrong"
+   ],
+   "budget": "none",
+   "date": "none",
+   "comment": "The refusal of online selling was confirmed as a \"Fix\" and its subject lost; \"computer\" was excluded; the delivery note was not sorted."
+  },
+  {
+   "id": 22,
+   "wants": [
+    "found",
+    "lost"
+   ],
+   "confirmed": [
+    "right"
+   ],
+   "refused": [
+    "kept-out"
+   ],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "missed",
+   "date": "none",
+   "comment": "Publishing his poems was lost; no comments and the budget were only left in notSorted."
+  },
+  {
+   "id": 23,
+   "wants": [
+    "found",
+    "lost",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "none",
+   "date": "none",
+   "comment": "The list of pujas was lost."
+  },
+  {
+   "id": 24,
+   "wants": [
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": ""
+  },
+  {
+   "id": 25,
+   "wants": [
+    "found",
+    "found",
+    "lost",
+    "partial"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "wrong"
+   ],
+   "refused": [
+    "wrong",
+    "kept-out"
+   ],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "found",
+   "date": "found",
+   "comment": "Live truck location was confirmed though postponed to phase 2; the quote form was lost; languages are not named."
+  },
+  {
+   "id": 26,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [],
+   "budget": "missed",
+   "date": "none",
+   "comment": "The budget in Hindi words was only left in notSorted."
+  },
+  {
+   "id": 27,
+   "wants": [
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "found",
+   "comment": ""
+  },
+  {
+   "id": 28,
+   "wants": [
+    "partial",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "found",
+   "date": "none",
+   "comment": "\"Portfolio\" is not stated."
+  },
+  {
+   "id": 29,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "wrong",
+    "wrong",
+    "right",
+    "right",
+    "right",
+    "right",
+    "wrong"
+   ],
+   "refused": [
+    "wrong"
+   ],
+   "maybe": [
+    "wrong"
+   ],
+   "outOfScope": [
+    "wrong"
+   ],
+   "budget": "found",
+   "date": "found",
+   "comment": "Online ordering (refused) and the video (undecided) were confirmed; the packing reason was excluded as if it were a feature."
+  },
+  {
+   "id": 30,
+   "wants": [
+    "found"
+   ],
+   "confirmed": [
+    "right"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "none",
+   "date": "none",
+   "comment": ""
+  },
+  {
+   "id": 31,
+   "wants": [
+    "found",
+    "found",
+    "unclear"
+   ],
+   "confirmed": [
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [
+    "kept-out"
+   ],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "found",
+   "comment": "Cash on delivery was treated as a conflict with online payment; courier tracking is not named anywhere."
+  },
+  {
+   "id": 32,
+   "wants": [
+    "lost",
+    "partial",
+    "partial"
+   ],
+   "confirmed": [
+    "wrong",
+    "right",
+    "wrong",
+    "wrong",
+    "right"
+   ],
+   "refused": [
+    "wrong"
+   ],
+   "maybe": [],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "missed",
+   "date": "partial",
+   "comment": "The dropped iPhone page was confirmed; slider removal was lost (\"hi photo\"); 3500 was missed; \"parso\" was attached to the client's material."
+  },
+  {
+   "id": 33,
+   "wants": [
+    "found",
+    "found",
+    "lost"
+   ],
+   "confirmed": [
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "found",
+   "comment": "Online payment of monthly fees was lost."
+  },
+  {
+   "id": 34,
+   "wants": [
+    "lost",
+    "found"
+   ],
+   "confirmed": [
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": "No point says a website is wanted."
+  },
+  {
+   "id": 35,
+   "wants": [
+    "partial",
+    "lost",
+    "partial",
+    "lost"
+   ],
+   "confirmed": [
+    "wrong",
+    "right",
+    "wrong"
+   ],
+   "refused": [
+    "right"
+   ],
+   "maybe": [
+    "wrong"
+   ],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "found",
+   "date": "missed",
+   "comment": "The biodata form and success stories were lost; the job was misread as a single page; undecided automatic matching was confirmed; the date was not sorted."
+  },
+  {
+   "id": 36,
+   "wants": [
+    "found",
+    "notsorted",
+    "notsorted",
+    "notsorted"
+   ],
+   "confirmed": [
+    "right",
+    "wrong"
+   ],
+   "refused": [
+    "kept-out"
+   ],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "missed",
+   "comment": "All three content requests and the date were only left in notSorted; the fragment \"manali wala\" was confirmed."
+  },
+  {
+   "id": 37,
+   "wants": [
+    "refused",
+    "lost",
+    "lost",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "wrong",
+    "wrong",
+    "wrong"
+   ],
+   "refused": [
+    "kept-out",
+    "kept-out"
+   ],
+   "maybe": [
+    "wrong"
+   ],
+   "outOfScope": [
+    "wrong",
+    "wrong",
+    "wrong"
+   ],
+   "budget": "none",
+   "date": "none",
+   "comment": "The website itself was excluded; rates and photos were lost; fragments were confirmed and excluded."
+  },
+  {
+   "id": 38,
+   "wants": [
+    "found",
+    "found",
+    "found"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "none",
+   "date": "none",
+   "comment": ""
+  },
+  {
+   "id": 39,
+   "wants": [
+    "notsorted",
+    "notsorted"
+   ],
+   "confirmed": [
+    "wrong",
+    "wrong"
+   ],
+   "refused": [],
+   "maybe": [],
+   "outOfScope": [],
+   "budget": "missed",
+   "date": "found",
+   "comment": "Both tasks were left in notSorted; a new website was confirmed; \"1500 de dunga\" was misread as sending material."
+  },
+  {
+   "id": 40,
+   "wants": [
+    "found",
+    "found",
+    "found",
+    "found",
+    "found",
+    "partial"
+   ],
+   "confirmed": [
+    "right",
+    "right",
+    "right",
+    "right",
+    "right",
+    "right",
+    "right",
+    "wrong",
+    "wrong"
+   ],
+   "refused": [
+    "wrong"
+   ],
+   "maybe": [
+    "right"
+   ],
+   "outOfScope": [
+    "right"
+   ],
+   "budget": "found",
+   "date": "missed",
+   "comment": "Prices were confirmed though the client wants none shown; \"aap suggest\" was confirmed; the launch date was not sorted."
+  }
+ ],
+ "totals": {
+  "wants": {
+   "found": 82,
+   "partial": 14,
+   "unclear": 3,
+   "notsorted": 7,
+   "refused": 1,
+   "lost": 15
+  },
+  "confirmed": {
+   "right": 95,
+   "wrong": 28
+  },
+  "refused": {
+   "right": 9,
+   "kept-out": 7,
+   "wrong": 8
+  },
+  "maybe": {
+   "right": 6,
+   "kept-out": 3,
+   "wrong": 4
+  },
+  "outOfScope": {
+   "right": 14,
+   "wrong": 9
+  },
+  "budget": {
+   "found": 14,
+   "partial": 0,
+   "missed": 5,
+   "invented": 0,
+   "none": 21
+  },
+  "date": {
+   "found": 10,
+   "partial": 5,
+   "missed": 3,
+   "invented": 0,
+   "none": 22
+  }
+ }
+}
