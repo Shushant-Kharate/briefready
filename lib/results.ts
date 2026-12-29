@@ -7,7 +7,12 @@ export const ENGLISH: { name: string; score: Score; note: string }[] = [
   { name: 'All 40 after fixes (Round 3)', score: { supported: [92, 92], found: [92, 92], keptOut: [38, 38] }, note: 'Shows the misses were fixed' },
 ];
 
-export type MixedRun = { date: string; messages: number; fromPeople: number; fromAi: number; score: Score; refused: [number, number]; facts: [number, number]; quotes: [number, number] };
+export type MixedRun = { name: string; note: string; unseen: boolean; messages: number; score: Score; facts: [number, number]; quotes: [number, number] };
 
-/** Set once, by the first run on messages the rules had never seen. */
-export const MIXED: { first?: MixedRun; after?: MixedRun } = {};
+/** Mixed Hindi and English, 29 December 2026. tests/fair holds every message, answer, output and mark behind these. */
+export const MIXED: MixedRun[] = [
+  { name: 'Set 1, first run', note: 'New messages, rules as first built', unseen: true, messages: 40, score: { supported: [50, 61], found: [43, 123], keptOut: [34, 36] }, facts: [21, 37], quotes: [118, 118] },
+  { name: 'Set 1, after fixes', note: 'Not a fair score: the fixes were written from these messages', unseen: false, messages: 40, score: { supported: [139, 142], found: [104, 123], keptOut: [36, 36] }, facts: [33, 37], quotes: [227, 227] },
+  { name: 'Set 2, first run', note: 'New messages. The fixes had made refusals worse, so those rules were rewritten', unseen: true, messages: 40, score: { supported: [95, 123], found: [82, 122], keptOut: [25, 37] }, facts: [24, 37], quotes: [206, 206] },
+  { name: 'Set 3, first run', note: 'New messages, rules as they are in the app today. The fair score', unseen: true, messages: 40, score: { supported: [96, 119], found: [80, 114], keptOut: [33, 38] }, facts: [28, 37], quotes: [205, 205] },
+];

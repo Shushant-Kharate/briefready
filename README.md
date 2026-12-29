@@ -29,7 +29,7 @@ The Round 2 version is tagged [`round-2`](https://github.com/Shushant-Kharate/br
 | --- | --- | --- |
 | **Client replies, with a preview of every change** | A client can answer all five questions in one short message and the user can review and accept the changes without retyping anything | `tests/replies.test.ts`, "five answers in one short message", and `tests/browser.mjs` |
 | **Changed scope, with a decision history** | After a client changes their mind twice, the user can show exactly what changed since the first brief, with the client's words for each change | `tests/history.test.ts`, "a client who changes their mind twice", and `tests/browser.mjs` |
-| **Mixed Hindi and English requests, properly tested** | Results are published for at least 40 mixed-language messages kept apart from tuning | Reading, quoting and Hinglish messages work. The 40-message test has not been run yet. See [Results](#results) |
+| **Mixed Hindi and English requests, properly tested** | Results are published for at least 40 mixed-language messages kept apart from tuning | Run on three sets of 40 unseen messages, with every message and mark in `tests/fair`. The final version found 80 of 114 requested items. See [Results](#results) |
 
 ## What it does
 
@@ -38,7 +38,9 @@ The Round 2 version is tagged [`round-2`](https://github.com/Shushant-Kharate/br
 - Sorts points into Confirmed, Unclear, Missing and Out of scope
 - Reads the words around each item, so "maybe", "if", questions and refusals never reach the checklist
 - Keeps dates and budgets as "You have not accepted this yet" until the user accepts them
-- Lists anything it can't sort, so nothing is dropped silently
+- Lists requests it has no name for in the client's own words, such as "per kg rate" or "holiday list"
+- Reads jobs on an existing site: what to fix, remove or leave alone
+- Puts sentences it can't sort under "Not sorted", for the user to place
 - Says so when the text doesn't look like a website request
 
 **Client replies**
@@ -77,6 +79,7 @@ A client asking for something is not the same as both sides agreeing to it.
 message ─► words.ts     one spelling for Hinglish and Devanagari, with a map back to the original letters
         ─► text.ts      sentences and clauses, and how firm each clause is
         ─► catalog.ts   about 30 kinds of website work and 13 decisions
+        ─► own-words.ts requests the catalogue has no name for, in the client's words
         ─► analyze.ts   checks each point against the client's clause and settles messages in order
 reply   ─► answers.ts   which question each short answer belongs to, and what it means there
         ─► link.ts      puts the questions inside a link, and the client's taps back into a short reply
@@ -97,7 +100,24 @@ Stack: Next.js, TypeScript, React, Zod, plain CSS, Vitest, Playwright and axe. H
 
 ## Results
 
-**Mixed Hindi and English.** The test on messages the rules have never seen has not been run yet. Its first score will be published here, whatever it is. On 26 practice messages used while writing the rules, every item came out right, which says little about new messages.
+**Mixed Hindi and English**, 40 messages in each set
+
+| | Requested items found | Confirmed points that were right | Refused or undecided items kept off the checklist | Dates and budgets read correctly |
+| --- | --- | --- | --- | --- |
+| Set 1, first run | 43 of 123 (35%) | 50 of 61 | 34 of 36 | 21 of 37 |
+| Set 1 after fixes, not a fair score | 104 of 123 (85%) | 139 of 142 | 36 of 36 | 33 of 37 |
+| Set 2, first run | 82 of 122 (67%) | 95 of 123 | 25 of 37 | 24 of 37 |
+| **Set 3, first run, the app as it is today** | **80 of 114 (70%)** | **96 of 119 (81%)** | **33 of 38 (87%)** | **28 of 37 (76%)** |
+
+The last row is the fair score. The rules were committed before each unseen set was run, each set was run once, and nothing was changed after set 3.
+
+What the test changed:
+
+- **Set 1** showed that 30 named features are not enough. Clients asked for a per kg rate, a holiday list or a warranty policy. The app now lists such requests in the client's own words.
+- **Set 2** showed that this had made refusals worse: 12 of 37 refused or undecided items were confirmed. "Show the live location, but leave that for phase 2" was one. A refusal that points back with "it" or "that" now covers what came before.
+- **Set 3** shows what is still wrong. 14 of 114 requests were lost without a warning, 5 refused or undecided items were confirmed, and jobs on an existing site are still misread.
+
+How it was done: an AI assistant wrote the messages and the answers, and separate AI judges marked the results, one judge per run, with no second marker. They are not messages from real clients. The writers of sets 1 and 2 had seen one example of the app's output; the writer of set 3 had not. A second reader checked the answers for set 1 only. Partly found items count as not found. Every message, answer, output and mark is in [`tests/fair`](tests/fair), and a test checks that the published numbers match them.
 
 **English**
 
@@ -109,13 +129,13 @@ Stack: Next.js, TypeScript, React, Zod, plain CSS, Vitest, Playwright and axe. H
 
 The first row is the fairest number. These are small sets, written with an AI assistant and not collected from real clients.
 
-**Automated tests:** 139 pass. Browser tests also run the main journeys at desktop and phone sizes, with an accessibility scan on each screen. They cover nonsense, very long text, repeated clicks, refreshes in the middle of a preview, two open tabs, damaged saved data, and blocked storage and clipboard.
+**Automated tests:** 181 pass. Browser tests also run the main journeys at desktop and phone sizes, with an accessibility scan on each screen. They cover nonsense, very long text, repeated clicks, refreshes in the middle of a preview, two open tabs, damaged saved data, and blocked storage and clipboard.
 
 ## Limits
 
 - Website requests only. A mobile app or a logo is noted, but not broken down.
-- The rules know about 30 kinds of website work. Anything else is listed under "Not sorted" for the user to place.
-- Unusual sentences can still be misread, so check every point before quoting.
+- It has names for about 30 kinds of website work. Other requests are listed in the client's own words, which can be cut short.
+- It can miss part of a long list, so read the client's message beside the checklist before quoting. The scores above show how often.
 - Hindi and English only. No Marathi or other languages.
 - History dates show when something was added to the app, not when the client sent it.
 - The reply link doesn't update the brief by itself. The client's answers come back on WhatsApp and the user pastes them in.
@@ -146,11 +166,11 @@ No environment variables are needed. To try Gemini mode, set `GEMINI_API_KEY`. `
 ## Roadmap
 
 1. **Next month: answers that arrive by themselves.** Today the client sends link answers on WhatsApp and the user pastes them in. The next step is a short-lived mailbox that holds encrypted answers until the freelancer opens them. *For freelancers with several clients at once. Needs a small server store, automatic deletion and a privacy note.*
-2. **Next month: more real messages.** Grow the mixed-language test set with messages from working freelancers, with permission, and publish each new first-run score.
+2. **Next month: more real messages.** The test sets were written by an AI assistant. The next one should come from working freelancers, with permission, and its first-run score will be published too.
 3. **In three months: more kinds of jobs.** App, design and video projects each need their own list of work and decisions. *For small studios that sell more than websites. Needs input from people who do that work.*
 4. **In three months: Marathi.** It shares its script with Hindi, so the reader can be reused. The words and refusals need a native speaker's review.
 5. **Later: shared briefs.** An optional account, so two people can work on one brief. This is the first step that needs a server and a privacy policy, so it comes last.
 
 ## AI use
 
-Claude (Anthropic) wrote most of the code, tests and documents, from plans and decisions by Shushant Kharate. Codex (OpenAI) helped with planning in Round 1. Gemini (Google) is the optional model inside the product.
+Claude (Anthropic) wrote most of the code, tests and documents, from plans and decisions by Shushant Kharate. Separate Claude agents wrote and marked the mixed-language test messages. Codex (OpenAI) helped with planning in Round 1. Gemini (Google) is the optional model inside the product.

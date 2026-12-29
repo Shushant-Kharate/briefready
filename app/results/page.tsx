@@ -1,19 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ENGLISH, MIXED, type MixedRun } from '@/lib/results';
+import { ENGLISH, MIXED } from '@/lib/results';
 
 export const metadata: Metadata = { title: 'Results and limits: BriefReady', description: 'How often BriefReady reads a client’s request correctly, and what it can’t do.' };
 
 const of = ([a, b]: [number, number]) => `${a} of ${b}`;
-
-function Mixed({ title, run }: { title: string; run: MixedRun }) {
-  return (
-    <tr>
-      <th scope="row">{title}<br /><span className="small">{run.messages} messages, {run.date}: {run.fromPeople} written by people, {run.fromAi} by AI</span></th>
-      <td>{of(run.score.supported)}</td><td>{of(run.score.found)}</td><td>{of(run.score.keptOut)}</td><td>{of(run.facts)}</td>
-    </tr>
-  );
-}
+const percent = ([a, b]: [number, number]) => `${Math.round((a / b) * 100)}%`;
+const today = MIXED[MIXED.length - 1];
 
 export default function Results() {
   return (
@@ -24,14 +17,23 @@ export default function Results() {
         <p>BriefReady reads messages with fixed rules, so the same words always give the same result. These scores show how often those rules are right.</p>
 
         <h2>Mixed Hindi and English</h2>
-        {MIXED.first ? (
-          <div className="scroll" tabIndex={0} role="region" aria-label="Mixed-language results">
-            <table>
-              <thead><tr><th scope="col">Test</th><th scope="col">Checklist entries the client really asked for</th><th scope="col">Requested items found</th><th scope="col">Refused or unsure items kept out</th><th scope="col">Dates and amounts found</th></tr></thead>
-              <tbody><Mixed title="First run" run={MIXED.first} />{MIXED.after && <Mixed title="After fixing the misses" run={MIXED.after} />}</tbody>
-            </table>
-          </div>
-        ) : <p>The test on messages the rules have never seen hasn’t been run yet. Its first score will be shown here, whatever it is.</p>}
+        <p>
+          On 40 messages the rules had never seen, the app found {of(today.score.found)} requested items ({percent(today.score.found)}). Of the points it confirmed, {of(today.score.supported)} were right. It kept {of(today.score.keptOut)} refused or undecided items off the checklist.
+        </p>
+        <div className="scroll" tabIndex={0} role="region" aria-label="Mixed-language results">
+          <table>
+            <thead><tr><th scope="col">Test, 40 messages each</th><th scope="col">Requested items found</th><th scope="col">Confirmed points that were right</th><th scope="col">Refused or undecided items kept off the checklist</th><th scope="col">Dates and budgets read correctly</th></tr></thead>
+            <tbody>
+              {MIXED.map((r) => (
+                <tr key={r.name}><th scope="row">{r.name}<br /><span className="small">{r.note}</span></th><td>{of(r.score.found)}</td><td>{of(r.score.supported)}</td><td>{of(r.score.keptOut)}</td><td>{of(r.facts)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="small">
+          An AI assistant wrote these 120 messages and their answers, and separate AI judges marked the results, one judge per run. They are not messages from real clients. The writers of sets 1 and 2 had seen one example of the app’s output; the writer of set 3 had not. Partly found items count as not found.{' '}
+          <a href="https://github.com/Shushant-Kharate/briefready/tree/main/tests/fair">Read every message, answer and mark</a>.
+        </p>
 
         <h2>English</h2>
         <div className="scroll" tabIndex={0} role="region" aria-label="English results">
@@ -44,13 +46,13 @@ export default function Results() {
             </tbody>
           </table>
         </div>
-        <p className="small">These are small sets. The English requests and their answers were written with an AI assistant, not collected from real clients.</p>
+        <p className="small">These are small sets. The English requests and their answers were also written with an AI assistant.</p>
 
         <h2>What it can’t do</h2>
         <ul>
           <li>It handles website requests only. A mobile app or a logo is noted, but not broken down.</li>
-          <li>The rules know about 30 kinds of website work. Anything else is listed under “Not sorted” for you to place.</li>
-          <li>Unusual sentences can still be misread. Check every point before you quote.</li>
+          <li>It has names for about 30 kinds of website work. Anything else the client clearly asks for is listed in their own words, and what it can’t place goes under “Not sorted”.</li>
+          <li>It can miss part of a long list or cut a phrase short. Read the client’s message beside the checklist before you quote.</li>
           <li>It reads Hindi in Roman letters and in Devanagari. It doesn’t read Marathi or other languages.</li>
           <li>Dates in the history show when you added something here, not when the client sent it.</li>
           <li>Your work is saved in one browser. There is no account, so it doesn’t follow you to another device.</li>
